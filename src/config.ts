@@ -103,50 +103,49 @@ export const DEFAULT_CONFIG: MotionStudioConfig = {
   footerMeta: "dreemotion  •  December 24",
 
   photos: {
-    // Gorgeous × Goofy 2025–2026 Go Youn-jung blend!
-    lockScreenBgCycle1: "photos/p_23.jpg",        // Radiant lacy-blouse 2025/26 smile
-    lockScreenCutoutCycle1: "photos/p_23_cutout.png",
-    lockScreenBgCycle2: "photos/fresh_08.jpg",    // Sunlit warm giggle editorial
-    lockScreenCutoutCycle2: "photos/fresh_08_cutout.png",
-    // Official Taylor Swift 1989 (Deluxe Edition) artwork
+    // Version 1 Luxury High-Fashion Go Youn-jung Set + Official 1989 (Deluxe) Album
+    lockScreenBgCycle1: "photos/gyj_03.jpg",
+    lockScreenCutoutCycle1: "photos/gyj_03_cutout.png",
+    lockScreenBgCycle2: "photos/gyj_04.jpg",
+    lockScreenCutoutCycle2: "photos/gyj_04_cutout.png",
     albumCover: "photos/album_1989_dlx.jpg",
-    playlistHeroCycle1: "photos/p_20.jpg",        // 2025/26 Chanel collar puffed-cheek car pout!
-    playlistHeroCycle2: "photos/p_22.jpg",        // Gorgeous Man Utd jersey head-tilt
-    swissPortraitA: "photos/p_13.jpg",            // Ethereal theater peace sign
-    swissPortraitB: "photos/p_07.jpg",            // Goofy giant pizza bite!
-    swissPortraitC: "photos/p_17.jpg",            // Bucket hat Marithe peace sign
-    swissPortraitD: "photos/p_08.jpg",            // Playful peeking through black ring!
+    playlistHeroCycle1: "photos/gyj_06.jpg",
+    playlistHeroCycle2: "photos/gyj_20.png",
+    swissPortraitA: "photos/gyj_00.png",
+    swissPortraitB: "photos/gyj_09.png",
+    swissPortraitC: "photos/gyj_12.png",
+    swissPortraitD: "photos/gyj_19.png",
     polaroids: [
-      "photos/p_04.jpg",                          // Resident Playbook scrubs pout + peace
-      "photos/p_11.jpg",                          // Grey hoodie giggling laugh
-      "photos/p_15.jpg",                          // Outdoor crinkle-eye peace
+      "photos/gyj_10.jpg",
+      "photos/gyj_05.jpg",
+      "photos/gyj_17.png",
     ],
     wheelPhotos: [
-      "photos/p_07.jpg",                          // Goofy giant pizza bite
-      "photos/p_18.jpg",                          // Gorgeous Chanel hand-heart
-      "photos/p_16.jpg",                          // Night cheek peace smile
-      "photos/p_20.jpg",                          // Chanel collar puffed-cheek pout
-      "photos/p_12.jpg",                          // Cozy fleece blanket peace
-      "photos/p_14.jpg",                          // Backstage peace smile
-      "photos/p_19.jpg",                          // Sunglasses-on-head car candid
-      "photos/p_02.jpg",                          // Indoor pout + peace sign
+      "photos/gyj_16.png",
+      "photos/gyj_17.png",
+      "photos/gyj_18.png",
+      "photos/gyj_19.png",
+      "photos/gyj_20.png",
+      "photos/gyj_00.png",
+      "photos/gyj_06.jpg",
+      "photos/gyj_09.png",
     ],
     triptychCycle1: [
-      "photos/p_19.jpg",                          // Sunglasses-on-head car candid
-      "photos/p_08.jpg",                          // Peeking through black ring
-      "photos/p_16.jpg",                          // Night cheek peace smile
+      "photos/gyj_01.jpg",
+      "photos/gyj_02.jpg",
+      "photos/gyj_03.jpg",
     ],
-    triptychFlipCycle1: "photos/p_14.jpg",        // Backstage clothing rack peace smile
+    triptychFlipCycle1: "photos/gyj_19.png",
     triptychCycle2: [
-      "photos/p_11.jpg",                          // Grey hoodie giggling laugh
-      "photos/p_04.jpg",                          // Resident Playbook scrubs pout
-      "photos/p_12.jpg",                          // Cozy fleece blanket peace
+      "photos/gyj_00.png",
+      "photos/gyj_09.png",
+      "photos/gyj_12.png",
     ],
-    triptychFlipCycle2: "photos/p_22.jpg",        // Man Utd jersey stunner
-    monochromeA: "photos/p_18.jpg",               // Gorgeous Chanel sheer glow (B&W)
-    monochromeB: "photos/fresh_00.jpg",           // Dramatic backlit studio (B&W)
-    monochromeC: "photos/fresh_19.jpg",           // Iconic studio B&W turtleneck
-    profileAvatar: "photos/p_20.jpg",
+    triptychFlipCycle2: "photos/gyj_16.png",
+    monochromeA: "photos/gyj_03.jpg",
+    monochromeB: "photos/gyj_04.jpg",
+    monochromeC: "photos/fresh_19.jpg",
+    profileAvatar: "photos/gyj_06.jpg",
   },
 
   cycle1: {

@@ -183,8 +183,8 @@ export const Scene1LockScreen: React.FC<Scene1Props> = ({
     extrapolateRight: "clamp",
   });
 
-  const objPos = cycle === 1 ? "50% 10%" : "50% 18%";
-  const headShiftY = cycle === 1 ? 6 : 36;
+  const objPos = "50% 4%";
+  const headShiftY = 74;
 
   return (
     <AbsoluteFill
