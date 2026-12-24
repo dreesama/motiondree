@@ -1,0 +1,33 @@
+{
+  "name": "apple-motion-studio",
+  "version": "1.0.0",
+  "description": "4K 60fps Apple Ecosystem Kinetic Motion Studio — customizable recreation of ref3 with Remotion + Three.js",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build:4k": "remotion render src/index.ts AppleMotion4x3 ../ref3-4k-apple-studio.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
+    "build:4k-16x9": "remotion render src/index.ts AppleMotion16x9 ../ref3-4k-16x9.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
+    "build:4k-9x16": "remotion render src/index.ts AppleMotion9x16 ../ref3-4k-9x16.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
+    "build:preview": "remotion render src/index.ts AppleMotion4x3 out/preview-1080p.mp4 --scale=0.5 --codec=h264 --crf=20 --concurrency=4",
+    "still": "remotion still src/index.ts AppleMotion4x3"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "@remotion/cli": "^4.0.240",
+    "@remotion/google-fonts": "^4.0.240",
+    "@remotion/motion-blur": "^4.0.240",
+    "@remotion/three": "^4.0.240",
+    "ffmpeg-static": "^5.2.0",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.240",
+    "three": "^0.169.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "typescript": "^5.6.3"
+  }
+}

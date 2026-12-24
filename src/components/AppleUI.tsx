@@ -1,0 +1,448 @@
+import React from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { FONTS } from "../lib/motion";
+
+/**
+ * Native 4K scaling helper hook:
+ * Logical design canvas is 1440x1080 (4:3).
+ * At 4K (2880x2160), S = 2.0, so every border-radius, font size, blur, and shadow
+ * rasterizes at TRUE 4K native vector resolution (never bitmap upscaled!).
+ */
+export function getScale(width: number, height: number): number {
+  return Math.min(width / 1440, height / 1080);
+}
+
+/**
+ * Authentic iOS 18 / macOS Sequoia frosted glass material
+ */
+export const AppleGlass: React.FC<{
+  S: number;
+  radius?: number;
+  blur?: number;
+  tint?: string;
+  borderAlpha?: number;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}> = ({
+  S,
+  radius = 28,
+  blur = 34,
+  tint = "rgba(42, 42, 48, 0.46)",
+  borderAlpha = 0.24,
+  style,
+  children,
+}) => {
+  return (
+    <div
+      style={{
+        background: tint,
+        backdropFilter: `blur(${blur * S}px) saturate(185%)`,
+        WebkitBackdropFilter: `blur(${blur * S}px) saturate(185%)`,
+        borderRadius: radius * S,
+        border: `${Math.max(1, 1.2 * S)}px solid rgba(255, 255, 255, ${borderAlpha})`,
+        boxShadow: `0 ${20 * S}px ${55 * S}px rgba(0, 0, 0, 0.34), inset 0 ${1 * S}px 0 rgba(255, 255, 255, 0.34)`,
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+/**
+ * Official-style Apple Logo vector
+ */
+export const AppleGlyph: React.FC<{ size: number; color?: string }> = ({
+  size,
+  color = "#FFFFFF",
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={color}
+    style={{ display: "block", flexShrink: 0 }}
+  >
+    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z" />
+  </svg>
+);
+
+/**
+ * Apple Music Wordmark Badge ( Music)
+ */
+export const AppleMusicWordmark: React.FC<{
+  S: number;
+  size?: number;
+  color?: string;
+  accent?: string;
+}> = ({ S, size = 34, color = "#FFFFFF", accent = "#FA233B" }) => (
+  <div
+    style={{
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 10 * S,
+      fontFamily: FONTS.sfDisplay,
+      fontWeight: 700,
+      fontSize: size * S,
+      letterSpacing: -0.6 * S,
+      color,
+    }}
+  >
+    <div
+      style={{
+        width: size * 1.15 * S,
+        height: size * 1.15 * S,
+        borderRadius: size * 0.28 * S,
+        background: `linear-gradient(145deg, #FF4E6A 0%, ${accent} 58%, #C8102E 100%)`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxShadow: `0 ${6 * S}px ${20 * S}px rgba(250, 35, 59, 0.42)`,
+      }}
+    >
+      <svg
+        width={size * 0.68 * S}
+        height={size * 0.68 * S}
+        viewBox="0 0 24 24"
+        fill="#FFFFFF"
+      >
+        <path d="M19 3v12.55A4 4 0 1 1 17 12V7.6l-8 1.9V17.55A4 4 0 1 1 7 14V6.2c0-.72.5-1.35 1.2-1.52l9.2-2.16A1.3 1.3 0 0 1 19 3Z" />
+      </svg>
+    </div>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 * S }}>
+      <AppleGlyph size={size * 0.88 * S} color={color} />
+      <span>Music</span>
+    </span>
+  </div>
+);
+
+/**
+ * Live 60fps Apple Music animated audio waveform bars
+ */
+export const AudioEqualizer: React.FC<{
+  S: number;
+  color?: string;
+  size?: number;
+}> = ({ S, color = "#FA233B", size = 24 }) => {
+  const frame = useCurrentFrame();
+  const bars = [0, 1, 2, 3];
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-end",
+        gap: 3 * S,
+        height: size * S,
+      }}
+    >
+      {bars.map((i) => {
+        const h =
+          0.25 +
+          0.75 *
+            (0.5 + 0.5 * Math.sin(frame * (0.28 + i * 0.07) + i * 1.7));
+        return (
+          <div
+            key={i}
+            style={{
+              width: 3.5 * S,
+              height: `${Math.round(h * 100)}%`,
+              borderRadius: 2 * S,
+              background: color,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Authentic macOS Sequoia Window Chrome (Light or Dark)
+ */
+export const MacWindow: React.FC<{
+  S: number;
+  title?: string;
+  dark?: boolean;
+  width: number;
+  height: number;
+  titlebarHeight?: number;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}> = ({
+  S,
+  title = "",
+  dark = false,
+  width,
+  height,
+  titlebarHeight = 40,
+  style,
+  children,
+}) => {
+  const bg = dark ? "#141416" : "#ECECEE";
+  const barBg = dark
+    ? "linear-gradient(180deg, #27272B 0%, #1E1E22 100%)"
+    : "linear-gradient(180deg, #F6F6F8 0%, #E5E5E8 100%)";
+  const borderCol = dark
+    ? "rgba(255, 255, 255, 0.16)"
+    : "rgba(255, 255, 255, 0.72)";
+
+  return (
+    <div
+      style={{
+        width: width * S,
+        height: height * S,
+        borderRadius: 16 * S,
+        background: bg,
+        overflow: "hidden",
+        border: `${Math.max(1, 1.2 * S)}px solid ${borderCol}`,
+        boxShadow: `0 ${36 * S}px ${90 * S}px rgba(0, 0, 0, 0.45), 0 ${6 * S}px ${18 * S}px rgba(0, 0, 0, 0.25)`,
+        display: "flex",
+        flexDirection: "column",
+        ...style,
+      }}
+    >
+      {/* macOS Titlebar */}
+      <div
+        style={{
+          height: titlebarHeight * S,
+          background: barBg,
+          borderBottom: `${Math.max(1, 1 * S)}px solid ${
+            dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.09)"
+          }`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          position: "relative",
+          flexShrink: 0,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 16 * S,
+            display: "flex",
+            gap: 9 * S,
+            alignItems: "center",
+          }}
+        >
+          {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+            <div
+              key={c}
+              style={{
+                width: 13 * S,
+                height: 13 * S,
+                borderRadius: "50%",
+                background: c,
+                boxShadow: `inset 0 0 0 ${0.7 * S}px rgba(0,0,0,0.16)`,
+              }}
+            />
+          ))}
+        </div>
+        {title ? (
+          <div
+            style={{
+              fontFamily: FONTS.sfText,
+              fontSize: 15 * S,
+              fontWeight: 600,
+              color: dark ? "rgba(255,255,255,0.78)" : "rgba(0,0,0,0.74)",
+              letterSpacing: -0.1 * S,
+            }}
+          >
+            {title}
+          </div>
+        ) : null}
+      </div>
+      <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Iconic macOS Blue Finder Folder Icon (crisp SVG)
+ */
+export const MacFolderIcon: React.FC<{
+  S: number;
+  size?: number;
+  label?: string;
+}> = ({ S, size = 86, label }) => (
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 6 * S,
+    }}
+  >
+    <svg
+      width={size * S}
+      height={size * 0.82 * S}
+      viewBox="0 0 120 98"
+      style={{ filter: `drop-shadow(0 ${8 * S}px ${14 * S}px rgba(0,0,0,0.32))` }}
+    >
+      <defs>
+        <linearGradient id="macFolderBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#65C7FF" />
+          <stop offset="100%" stopColor="#268EEB" />
+        </linearGradient>
+        <linearGradient id="macFolderFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#80D4FF" />
+          <stop offset="100%" stopColor="#2792F5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M6 16 C6 10 10 6 16 6 L42 6 C46 6 49 8 52 12 L56 17 L104 17 C110 17 114 21 114 27 L114 82 C114 88 110 92 104 92 L16 92 C10 92 6 88 6 82 Z"
+        fill="url(#macFolderBack)"
+      />
+      <rect
+        x="4"
+        y="24"
+        width="112"
+        height="68"
+        rx="10"
+        fill="url(#macFolderFront)"
+      />
+      <rect
+        x="6"
+        y="25"
+        width="108"
+        height="2.5"
+        rx="1.5"
+        fill="rgba(255,255,255,0.45)"
+      />
+    </svg>
+    {label ? (
+      <div
+        style={{
+          fontFamily: FONTS.sfText,
+          fontSize: 13 * S,
+          fontWeight: 500,
+          color: "#FFFFFF",
+          textShadow: `0 ${1 * S}px ${4 * S}px rgba(0,0,0,0.65)`,
+        }}
+      >
+        {label}
+      </div>
+    ) : null}
+  </div>
+);
+
+/**
+ * Authentic macOS Pointer Cursor
+ */
+export const MacCursor: React.FC<{ S: number; size?: number }> = ({
+  S,
+  size = 34,
+}) => (
+  <svg
+    width={size * S}
+    height={size * 1.3 * S}
+    viewBox="0 0 28 36"
+    style={{
+      filter: `drop-shadow(0 ${3 * S}px ${6 * S}px rgba(0,0,0,0.45))`,
+    }}
+  >
+    <path
+      d="M3 2 L3 29 L9.8 22.8 L14.6 33 L19.2 30.8 L14.4 20.6 L23.5 20.6 Z"
+      fill="#0A0A0C"
+      stroke="#FFFFFF"
+      strokeWidth="2.1"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/**
+ * Rich macOS Sequoia / Sonoma Silk Abstract Wallpaper Backdrop
+ */
+export const MacDesktopWallpaper: React.FC<{
+  S: number;
+  width?: number;
+  height?: number;
+}> = ({ S, width = 2800, height = 1400 }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: 0,
+      top: 0,
+      width: width * S,
+      height: height * S,
+      background:
+        "radial-gradient(ellipse 65% 55% at 18% 22%, #2B629D 0%, transparent 65%), radial-gradient(ellipse 60% 60% at 78% 18%, #D4966A 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 48% 72%, #8C3B5E 0%, transparent 65%), radial-gradient(ellipse 55% 60% at 88% 78%, #1C4B6E 0%, transparent 65%), linear-gradient(135deg, #10233A 0%, #1C3552 38%, #2E2B4B 68%, #101E33 100%)",
+      overflow: "hidden",
+    }}
+  >
+    {/* Subtle silky wave ribbons mimicking macOS Sonoma/Sequoia */}
+    <svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 2800 1400"
+      preserveAspectRatio="none"
+      style={{ opacity: 0.45, mixBlendMode: "screen" }}
+    >
+      <defs>
+        <linearGradient id="silk1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#5BB8FF" stopOpacity="0.65" />
+          <stop offset="50%" stopColor="#F5A67A" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#B057FF" stopOpacity="0.35" />
+        </linearGradient>
+        <linearGradient id="silk2" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#48E5C2" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="#FF758F" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.3" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M -100 950 C 450 480, 980 1120, 1550 640 C 2050 220, 2450 760, 2950 420 L 2950 1450 L -100 1450 Z"
+        fill="url(#silk1)"
+      />
+      <path
+        d="M -100 450 C 520 820, 1080 180, 1740 540 C 2180 780, 2500 320, 2950 520 L 2950 1450 L -100 1450 Z"
+        fill="url(#silk2)"
+      />
+    </svg>
+  </div>
+);
+
+/**
+ * Subtle 35mm Cinema Grain + Soft Optical Vignette Overlay
+ */
+export const CinemaPolishOverlay: React.FC<{
+  S: number;
+  grainOpacity?: number;
+  vignetteOpacity?: number;
+}> = ({ S, grainOpacity = 0.045, vignetteOpacity = 0.24 }) => {
+  const frame = useCurrentFrame();
+  // Animated grain shift every 2 frames for organic cinema feel
+  const seed = Math.floor(frame / 2) % 12;
+  const shiftX = ((seed * 73) % 100) - 50;
+  const shiftY = ((seed * 41) % 100) - 50;
+
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {grainOpacity > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: -120 * S,
+            opacity: grainOpacity,
+            transform: `translate3d(${shiftX * S}px, ${shiftY * S}px, 0)`,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+            backgroundSize: `${240 * S}px ${240 * S}px`,
+            mixBlendMode: "overlay",
+          }}
+        />
+      )}
+      {vignetteOpacity > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: `radial-gradient(ellipse 85% 85% at 50% 50%, transparent 56%, rgba(0, 0, 0, ${vignetteOpacity}) 100%)`,
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
