@@ -38,7 +38,7 @@ export const LyricSpan: React.FC<{
 }> = ({
   frame,
   startFrame,
-  duration = 12,
+  duration = 16,
   dimColor = "rgba(255, 255, 255, 0.34)",
   activeColor = "#FFFFFF",
   S = 2,
@@ -47,20 +47,20 @@ export const LyricSpan: React.FC<{
 }) => {
   const p = easeRange(
     frame,
-    [startFrame, startFrame + duration],
+    [startFrame, startFrame + Math.max(14, duration)],
     [0, 1],
-    CURVES.appleGlide
+    CURVES.cinematicEase
   );
   const color = interpolateColors(p, [0, 1], [dimColor, activeColor]);
-  const glowAlpha = (p * 0.42).toFixed(3);
-  const scale = 0.985 + p * 0.015;
+  const glowAlpha = (p * 0.38).toFixed(3);
+  const scale = 0.992 + p * 0.008;
 
   return (
     <span
       style={{
         display: "inline-block",
         color,
-        transform: `translateY(${((1 - p) * 2.5 * (S / 2)).toFixed(2)}px) scale(${scale.toFixed(4)})`,
+        transform: `translateY(${((1 - p) * 1.8 * (S / 2)).toFixed(2)}px) scale(${scale.toFixed(4)})`,
         textShadow:
           p > 0.02
             ? `0 0 ${(18 * S).toFixed(1)}px rgba(255, 255, 255, ${glowAlpha})`
@@ -112,9 +112,9 @@ export const VolumetricGlassShafts: React.FC<{
   camY: number;
 }> = ({ S, camX, camY }) => {
   const frame = useCurrentFrame();
-  // Gentle continuous parallax drift tied smoothly to camera travel + slow breathing
-  const parallax = ((camX * 0.045 + camY * 0.03) % 240) - 120;
-  const breath = Math.sin(frame * 0.025) * 18;
+  // 100% continuous smooth optical parallax tied gently to camera travel (ZERO modulo wrap jumps!)
+  const parallax = Math.sin((camX * 0.7 + camY * 0.5) * 0.0014) * 52;
+  const breath = Math.sin(frame * 0.018) * 14;
 
   return (
     <AbsoluteFill

@@ -14,7 +14,7 @@
     "build:codefest-4k": "remotion render src/index.ts Codefest4x3 ../codefest-4k-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
     "build:codefest-16x9": "remotion render src/index.ts Codefest16x9 ../codefest-4k-16x9-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
     "build:codefest-9x16": "remotion render src/index.ts Codefest9x16 ../codefest-4k-9x16-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
-    "build:dedicated-4k": "node scripts/render_dedicated_fisheye.mjs ../dedicated-min-4k-v2.mp4",
+    "build:dedicated-4k": "node scripts/render_dedicated_fisheye.mjs ../dedicated-min-4k-v3.mp4",
     "still": "remotion still src/index.ts AppleMotion4x3"
   },
   "dependencies": {

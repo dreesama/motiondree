@@ -53,9 +53,9 @@ export const DedicatedFilm: React.FC<DedicatedConfig> = (config) => {
   const { bx, by } = getDirectionalMotionBlur(frame);
   const hasMotionBlur = bx > 0.35 || by > 0.35;
 
-  // Mount only world tiles within generous visibility radius of the live camera (max 2-3 active -> blazing fast!)
+  // Mount only world tiles within generous visibility radius of the live camera (never pops at overscan edges!)
   const isNear = (pos: { x: number; y: number }) =>
-    Math.abs(cam.x - pos.x) < 1950 && Math.abs(cam.y - pos.y) < 1950;
+    Math.abs(cam.x - pos.x) < 2500 && Math.abs(cam.y - pos.y) < 2500;
 
   // Subtle 8-frame clean intro fade-in (no premature black outro — holds warmly right through 21.00s!)
   const introAlpha = interpolate(frame, [0, 8], [0, 1], {

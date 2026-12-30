@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
-const outPath = path.resolve(root, process.argv[2] ?? "../dedicated-min-4k-v2.mp4");
+const outPath = path.resolve(root, process.argv[2] ?? "../dedicated-min-4k-v3.mp4");
 const tmpRaw = path.join(root, "out", "dedicated-overscan-raw.mp4");
 const ffmpegBin = path.join(root, "node_modules", "ffmpeg-static", "ffmpeg.exe");
 const remotionBin = path.join(
@@ -36,16 +36,16 @@ execFileSync(
 );
 
 console.log("[2/2] Applying 4K subpixel radial optical fisheye + subtle chromatic dispersion + cinema halation -> 2160x2160...");
-// 3-channel radial optical fisheye barrel distortion (k1=0.310, k2=0.05) with delicate +/-0.006 lateral CA
-// + clean native 2160x2160 center crop (ZERO upscaling, ZERO black corners) + dreamy highlight halation!
+// 3-channel radial optical wide-angle fisheye barrel distortion (k1=0.250, k2=0.04) with ultra-refined +/-0.0035 lateral CA
+// + clean native 2160x2160 center crop (ZERO upscaling, ZERO black corners, natural flattering portraits) + dreamy highlight halation!
 const filterComplex = [
   "[0:v]format=gbrp,split=3[r][g][b]",
-  "[r]extractplanes=r,lenscorrection=cx=0.5:cy=0.5:k1=0.316:k2=0.05:i=bilinear[rl]",
-  "[g]extractplanes=g,lenscorrection=cx=0.5:cy=0.5:k1=0.310:k2=0.05:i=bilinear[gl]",
-  "[b]extractplanes=b,lenscorrection=cx=0.5:cy=0.5:k1=0.304:k2=0.05:i=bilinear[bl]",
+  "[r]extractplanes=r,lenscorrection=cx=0.5:cy=0.5:k1=0.2535:k2=0.04:i=bilinear[rl]",
+  "[g]extractplanes=g,lenscorrection=cx=0.5:cy=0.5:k1=0.2500:k2=0.04:i=bilinear[gl]",
+  "[b]extractplanes=b,lenscorrection=cx=0.5:cy=0.5:k1=0.2465:k2=0.04:i=bilinear[bl]",
   "[gl][bl][rl]mergeplanes=0x001020:gbrp,format=rgb24,crop=2160:2160:(iw-2160)/2:(ih-2160)/2,split=2[base][glow_src]",
-  "[glow_src]curves=all='0/0 0.60/0 1/0.62',gblur=sigma=24[glow]",
-  "[base][glow]blend=all_mode=screen:all_opacity=0.22,format=yuv420p[out]",
+  "[glow_src]curves=all='0/0 0.62/0 1/0.58',gblur=sigma=24[glow]",
+  "[base][glow]blend=all_mode=screen:all_opacity=0.20,format=yuv420p[out]",
 ].join(";");
 
 execFileSync(

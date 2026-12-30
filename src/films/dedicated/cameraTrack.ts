@@ -1,247 +1,203 @@
-import { Easing, interpolate, interpolateColors } from "remotion";
-import { WORLD_POSITIONS } from "./config";
+import { Easing, interpolateColors } from "remotion";
+import { WORLD_CELL } from "./config";
 
 export interface WorldCameraPose {
   x: number;    // World X looked at (logical px)
   y: number;    // World Y looked at (logical px)
   zoom: number; // Optical camera magnification
-  rx: number;   // 3D Pitch (deg)
-  ry: number;   // 3D Yaw (deg)
-  rz: number;   // 3D Dutch Roll (deg)
+  rx: number;   // Gentle physical 3D Pitch inertia (deg)
+  ry: number;   // Gentle physical 3D Yaw inertia (deg)
+  rz: number;   // Ultra-calm Steadicam roll (deg)
 }
-
-interface CameraKeyframe extends WorldCameraPose {
-  f: number; // 60fps global frame
-  ease?: (t: number) => number; // Easing used TO arrive at this keyframe from the previous one
-}
-
-// Authentic After Effects Speed-Graph curves
-const GLIDE = Easing.bezier(0.37, 0.0, 0.63, 1.0);      // Smooth emotional breathing within a scene
-const PUSH_IN = Easing.bezier(0.25, 0.08, 0.25, 1.0);   // Dramatic emotional zoom surge
-const PULL_OUT = Easing.bezier(0.45, 0.0, 0.55, 1.0);   // Pre-whip spatial pull-back
-const WHIP = Easing.bezier(0.76, 0.0, 0.22, 1.0);       // High-velocity AE camera whip-pan
-const LAND = Easing.bezier(0.16, 1.0, 0.30, 1.0);       // Silky zero-jerk whip landing
-
-const P = WORLD_POSITIONS;
 
 /**
- * Exact frame-by-frame 3D camera choreography reverse-engineered from 15fps transition strips
- * and 4fps timeline frames of the reference edit.
- *
- * Notice the signature emotional cadence:
- *  - Intimate zoom-ins & gentle 3D sway while lyrics illuminate
- *  - Dramatic push-ins on S2 (Voice Memos), S4 (Life out of control), S6 (Calendar),
- *    S7 (tracking right onto "fair" as yellow underline draws), S8 (tracking to blue ↑ Send),
- *    and S9 (Spinning Vinyl)
- *  - Pre-transition pull-back -> high-velocity whip-pan (horizontal or vertical) -> soft landing
+ * C2-continuous Quintic Smootherstep (0 velocity AND 0 acceleration at both endpoints!)
+ * Blended subtly with a luxury sine-cubic ease for an effortless, weighty Apple commercial glide:
+ * ZERO jerky snaps, ZERO dead-stops, ZERO robotic twitchiness.
  */
-const KEYFRAMES: CameraKeyframe[] = [
-  // ── S1: FaceTime Audio (0.00s -> 1.85s) ──
-  { f: 0,    x: P.s1.x,       y: P.s1.y - 6,   zoom: 1.00, rx:  2.2, ry: -3.2, rz: -1.4 },
-  { f: 56,   x: P.s1.x + 4,   y: P.s1.y + 8,   zoom: 1.15, rx:  1.2, ry:  2.0, rz:  1.1, ease: GLIDE },
-  { f: 102,  x: P.s1.x,       y: P.s1.y + 12,  zoom: 1.14, rx:  0.6, ry:  2.6, rz:  1.4, ease: GLIDE },
+function smootherstep(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * c * (c * (c * 6 - 15) + 10);
+}
 
-  // ── T1: Pull back & Whip DOWN (S1 -> S2) ──
-  { f: 112,  x: P.s1.x,       y: P.s1.y + 42,  zoom: 0.86, rx:  5.5, ry:  0.0, rz:  0.4, ease: PULL_OUT },
-  { f: 130,  x: P.s2.x,       y: P.s2.y - 52,  zoom: 0.88, rx: -5.5, ry: -1.5, rz: -1.2, ease: WHIP },
-  { f: 140,  x: P.s2.x,       y: P.s2.y - 24,  zoom: 0.98, rx: -1.4, ry: -2.6, rz: -1.3, ease: LAND },
+const LUXURY_GLIDE = Easing.bezier(0.55, 0.0, 0.45, 1.0);
 
-  // ── S2: Voice Memos (2.33s -> 3.65s) — dramatic zoom & pan down onto lyrics + Red Stop ──
-  { f: 170,  x: P.s2.x - 16,  y: P.s2.y + 30,  zoom: 1.44, rx:  2.4, ry:  3.4, rz:  1.6, ease: PUSH_IN },
-  { f: 208,  x: P.s2.x + 28,  y: P.s2.y + 148, zoom: 1.54, rx:  3.2, ry: -2.4, rz:  2.1, ease: GLIDE },
-
-  // ── T2: Pull back & Whip RIGHT (S2 -> S3) ──
-  { f: 224,  x: P.s2.x + 24,  y: P.s2.y + 16,  zoom: 0.82, rx:  0.0, ry: -5.8, rz: -0.6, ease: PULL_OUT },
-  { f: 244,  x: P.s3.x - 42,  y: P.s3.y,       zoom: 0.86, rx:  1.2, ry:  5.8, rz:  1.0, ease: WHIP },
-  { f: 256,  x: P.s3.x,       y: P.s3.y,       zoom: 0.97, rx:  2.0, ry:  2.4, rz: -0.9, ease: LAND },
-
-  // ── S3: Apple Maps Directions (4.26s -> 6.10s) ──
-  { f: 314,  x: P.s3.x - 10,  y: P.s3.y + 12,  zoom: 1.13, rx:  3.2, ry: -2.2, rz:  0.9, ease: GLIDE },
-  { f: 362,  x: P.s3.x + 14,  y: P.s3.y + 8,   zoom: 1.17, rx:  2.2, ry: -3.2, rz:  1.3, ease: GLIDE },
-
-  // ── T3: Pull back & Whip RIGHT (S3 -> S4) ──
-  { f: 376,  x: P.s3.x + 48,  y: P.s3.y,       zoom: 0.82, rx:  0.0, ry: -5.8, rz: -0.8, ease: PULL_OUT },
-  { f: 396,  x: P.s4.x - 42,  y: P.s4.y,       zoom: 0.86, rx: -1.0, ry:  5.8, rz:  1.0, ease: WHIP },
-  { f: 407,  x: P.s4.x,       y: P.s4.y,       zoom: 0.95, rx: -1.4, ry:  2.0, rz: -0.8, ease: LAND },
-
-  // ── S4: Driving Speedometer (6.78s -> 8.05s) — massive surge on "Life out of control", pan down to Focus ──
-  { f: 452,  x: P.s4.x,       y: P.s4.y - 6,   zoom: 1.60, rx:  3.0, ry: -2.8, rz:  1.7, ease: PUSH_IN },
-  { f: 474,  x: P.s4.x,       y: P.s4.y + 130, zoom: 1.28, rx:  2.2, ry:  2.0, rz: -0.5, ease: GLIDE },
-
-  // ── T4: Pull back & Whip DOWN (S4 -> S5) ──
-  { f: 486,  x: P.s4.x,       y: P.s4.y + 100, zoom: 0.83, rx:  6.0, ry:  0.0, rz:  0.4, ease: PULL_OUT },
-  { f: 504,  x: P.s5.x,       y: P.s5.y - 48,  zoom: 0.86, rx: -5.5, ry: -1.2, rz: -0.9, ease: WHIP },
-  { f: 515,  x: P.s5.x,       y: P.s5.y,       zoom: 0.93, rx: -1.0, ry: -2.4, rz: -1.0, ease: LAND },
-
-  // ── S5: Contacts Card (8.58s -> 9.95s) — intimate push onto portrait & "She became a victim" ──
-  { f: 562,  x: P.s5.x - 10,  y: P.s5.y - 4,   zoom: 1.16, rx:  2.0, ry:  2.4, rz:  1.1, ease: GLIDE },
-  { f: 594,  x: P.s5.x + 8,   y: P.s5.y + 4,   zoom: 1.22, rx:  1.8, ry:  2.8, rz:  1.4, ease: GLIDE },
-
-  // ── T5: Pull back & Whip DOWN (S5 -> S6) ──
-  { f: 606,  x: P.s5.x,       y: P.s5.y + 38,  zoom: 0.83, rx:  5.8, ry:  0.0, rz:  0.4, ease: PULL_OUT },
-  { f: 624,  x: P.s6.x,       y: P.s6.y - 48,  zoom: 0.86, rx: -5.5, ry:  1.0, rz: -0.8, ease: WHIP },
-  { f: 635,  x: P.s6.x,       y: P.s6.y,       zoom: 0.92, rx: -1.4, ry:  2.0, rz: -1.0, ease: LAND },
-
-  // ── S6: Calendar Schedule (10.58s -> 11.98s) — deep push into "to my busy / schedule" ──
-  { f: 684,  x: P.s6.x + 32,  y: P.s6.y + 48,  zoom: 1.38, rx:  2.4, ry: -3.0, rz:  1.3, ease: PUSH_IN },
-  { f: 716,  x: P.s6.x + 48,  y: P.s6.y + 108, zoom: 1.48, rx:  3.0, ry: -3.6, rz:  1.7, ease: GLIDE },
-
-  // ── T6: Pull back & Whip RIGHT (S6 -> S7) ──
-  { f: 729,  x: P.s6.x + 30,  y: P.s6.y + 20,  zoom: 0.82, rx:  0.0, ry: -5.8, rz: -0.6, ease: PULL_OUT },
-  { f: 746,  x: P.s7.x - 46,  y: P.s7.y,       zoom: 0.86, rx:  1.2, ry:  5.8, rz:  0.9, ease: WHIP },
-  { f: 756,  x: P.s7.x - 16,  y: P.s7.y,       zoom: 0.96, rx:  1.5, ry:  2.4, rz: -0.9, ease: LAND },
-
-  // ── S7: Apple Notes (12.60s -> 14.20s) — emotional track RIGHT & ZOOM onto "fair" underline! ──
-  { f: 794,  x: P.s7.x - 42,  y: P.s7.y + 4,   zoom: 1.28, rx:  2.0, ry: -1.4, rz:  0.8, ease: PUSH_IN },
-  { f: 838,  x: P.s7.x + 54,  y: P.s7.y + 22,  zoom: 1.56, rx:  3.0, ry: -3.2, rz:  1.6, ease: PUSH_IN },
-  { f: 850,  x: P.s7.x + 48,  y: P.s7.y + 22,  zoom: 1.50, rx:  2.6, ry: -2.8, rz:  1.4, ease: GLIDE },
-
-  // ── T7: Pull back revealing full Note + toolbar, then Whip DOWN (S7 -> S8) ──
-  { f: 863,  x: P.s7.x + 16,  y: P.s7.y + 38,  zoom: 0.86, rx:  5.5, ry:  0.0, rz:  0.4, ease: PULL_OUT },
-  { f: 879,  x: P.s8.x,       y: P.s8.y - 48,  zoom: 0.86, rx: -5.5, ry: -1.2, rz: -0.8, ease: WHIP },
-  { f: 890,  x: P.s8.x,       y: P.s8.y,       zoom: 0.95, rx: -1.4, ry: -2.2, rz: -0.9, ease: LAND },
-
-  // ── S8: Audio Message (14.83s -> 16.50s) — track down-right to glowing blue ↑ Send button ──
-  { f: 938,  x: P.s8.x + 28,  y: P.s8.y + 32,  zoom: 1.32, rx:  2.2, ry:  2.6, rz:  1.2, ease: PUSH_IN },
-  { f: 984,  x: P.s8.x + 115, y: P.s8.y + 92,  zoom: 1.44, rx:  3.4, ry:  3.8, rz:  2.0, ease: GLIDE },
-
-  // ── T8: Pull back & Whip RIGHT (S8 -> S9) ──
-  { f: 1000, x: P.s8.x + 42,  y: P.s8.y + 12,  zoom: 0.82, rx:  0.0, ry: -5.8, rz: -0.7, ease: PULL_OUT },
-  { f: 1018, x: P.s9.x - 46,  y: P.s9.y,       zoom: 0.86, rx: -0.8, ry:  5.8, rz:  1.0, ease: WHIP },
-  { f: 1029, x: P.s9.x,       y: P.s9.y,       zoom: 0.93, rx: -1.0, ry:  2.4, rz: -1.0, ease: LAND },
-
-  // ── S9: Spinning 12" Vinyl (17.15s -> 18.40s) — surge deep into spinning record! ──
-  { f: 1076, x: P.s9.x,       y: P.s9.y,       zoom: 1.44, rx:  2.8, ry: -3.0, rz:  1.8, ease: PUSH_IN },
-  { f: 1098, x: P.s9.x,       y: P.s9.y,       zoom: 1.36, rx:  2.0, ry: -2.0, rz:  1.2, ease: GLIDE },
-
-  // ── T9: Pull back showing full Vinyl disc, then Whip RIGHT (S9 -> S10) ──
-  { f: 1114, x: P.s9.x + 32,  y: P.s9.y,       zoom: 0.82, rx:  0.0, ry: -5.8, rz: -0.7, ease: PULL_OUT },
-  { f: 1132, x: P.s10.x - 46, y: P.s10.y,      zoom: 0.86, rx:  1.0, ry:  5.8, rz:  1.0, ease: WHIP },
-  { f: 1144, x: P.s10.x,      y: P.s10.y,      zoom: 0.95, rx:  1.5, ry:  2.0, rz: -0.8, ease: LAND },
-
-  // ── S10: "For You" Finale (19.06s -> 21.00s) — warm emotional slow push-in ──
-  { f: 1205, x: P.s10.x,      y: P.s10.y + 4,  zoom: 1.05, rx:  1.0, ry: -1.2, rz:  0.5, ease: GLIDE },
-  { f: 1260, x: P.s10.x,      y: P.s10.y + 8,  zoom: 1.13, rx:  0.5, ry: -2.0, rz:  1.0, ease: GLIDE },
-];
-
-function evalRawCamera(frame: number): WorldCameraPose {
-  if (frame <= KEYFRAMES[0].f) {
-    const k = KEYFRAMES[0];
-    return { x: k.x, y: k.y, zoom: k.zoom, rx: k.rx, ry: k.ry, rz: k.rz };
-  }
-  const last = KEYFRAMES[KEYFRAMES.length - 1];
-  if (frame >= last.f) {
-    return { x: last.x, y: last.y, zoom: last.zoom, rx: last.rx, ry: last.ry, rz: last.rz };
-  }
-
-  for (let i = 0; i < KEYFRAMES.length - 1; i++) {
-    const a = KEYFRAMES[i];
-    const b = KEYFRAMES[i + 1];
-    if (frame >= a.f && frame <= b.f) {
-      const tRaw = (frame - a.f) / Math.max(1, b.f - a.f);
-      const t = (b.ease ?? GLIDE)(Math.max(0, Math.min(1, tRaw)));
-      return {
-        x: a.x + (b.x - a.x) * t,
-        y: a.y + (b.y - a.y) * t,
-        zoom: a.zoom + (b.zoom - a.zoom) * t,
-        rx: a.rx + (b.rx - a.rx) * t,
-        ry: a.ry + (b.ry - a.ry) * t,
-        rz: a.rz + (b.rz - a.rz) * t,
-      };
-    }
-  }
-  return { x: last.x, y: last.y, zoom: last.zoom, rx: last.rx, ry: last.ry, rz: last.rz };
+function silkStep(frame: number, start: number, end: number): number {
+  if (frame <= start) return 0;
+  if (frame >= end) return 1;
+  const u = (frame - start) / (end - start);
+  // 50/50 blend of C2 quintic smootherstep + silky cubic ease -> liquid feather-soft starts & landings!
+  return 0.5 * smootherstep(u) + 0.5 * LUXURY_GLIDE(u);
 }
 
 /**
- * Evaluates the live 3D camera pose + subtle organic handheld breathing (zero robotic stiffness!)
+ * Smooth raised-cosine bell curve: 0 outside [start, end], smoothly peaking at 1.0
+ * at `peakFrac` inside [start, end] with ZERO velocity or acceleration kinks!
+ */
+function smoothBell(
+  frame: number,
+  start: number,
+  end: number,
+  peakFrac = 0.5
+): number {
+  if (frame <= start || frame >= end) return 0;
+  const u = (frame - start) / (end - start);
+  if (u <= peakFrac) {
+    const a = u / Math.max(0.001, peakFrac);
+    return 0.5 - 0.5 * Math.cos(Math.PI * a);
+  }
+  const b = (1 - u) / Math.max(0.001, 1 - peakFrac);
+  return 0.5 - 0.5 * Math.cos(Math.PI * b);
+}
+
+/**
+ * All 9 spatial transitions across the continuous 10-screen Apple glass world.
+ * Each transition is a lush, unhurried 38-frame (~0.63s) silk glide with matching
+ * gentle camera pull-back breath and velocity-derived physical tilt inertia.
+ */
+const TRANSITIONS = [
+  { start: 102, end: 142, dx: 0,          dy: WORLD_CELL }, // T1: S1 FaceTime -> S2 Voice Memos (DOWN)
+  { start: 214, end: 254, dx: WORLD_CELL, dy: 0          }, // T2: S2 Voice Memos -> S3 Apple Maps (RIGHT)
+  { start: 364, end: 404, dx: WORLD_CELL, dy: 0          }, // T3: S3 Apple Maps -> S4 Driving Speed (RIGHT)
+  { start: 476, end: 516, dx: 0,          dy: WORLD_CELL }, // T4: S4 Driving -> S5 Contacts (DOWN)
+  { start: 596, end: 636, dx: 0,          dy: WORLD_CELL }, // T5: S5 Contacts -> S6 Calendar (DOWN)
+  { start: 718, end: 758, dx: WORLD_CELL, dy: 0          }, // T6: S6 Calendar -> S7 Apple Notes (RIGHT)
+  { start: 850, end: 890, dx: 0,          dy: WORLD_CELL }, // T7: S7 Notes -> S8 Audio Message (DOWN)
+  { start: 990, end: 1030, dx: WORLD_CELL, dy: 0         }, // T8: S8 Audio Msg -> S9 Spinning Vinyl (RIGHT)
+  { start: 1104, end: 1144, dx: WORLD_CELL, dy: 0        }, // T9: S9 Vinyl -> S10 For You Finale (RIGHT)
+] as const;
+
+/**
+ * Emotional within-scene camera arcs (smooth raised-cosine swells — NEVER dead-stopping or slamming!):
+ * Each scene gently pushes in to its emotional lyric focal point and releases gracefully
+ * straight into the next spatial glide with seamless continuous momentum.
+ */
+const SCENE_ARCS = [
+  // S1 FaceTime: calm intimate breath toward Baek Song-min's portrait
+  { start: 0,    end: 116,  peak: 0.58, zoomAdd: 0.11, ox: 0,   oy: 10  },
+  // S2 Voice Memos: lush smooth push down onto "Don't act like / you don't know" & red Stop button
+  { start: 126,  end: 230,  peak: 0.62, zoomAdd: 0.34, ox: 12,  oy: 92  },
+  // S3 Apple Maps: calm cinema glide following the glowing cyan route & heart pin
+  { start: 238,  end: 380,  peak: 0.56, zoomAdd: 0.13, ox: 8,   oy: 10  },
+  // S4 Driving Speedometer: dramatic smooth crescendo onto "Life out of control" -> eases down toward Focus
+  { start: 388,  end: 492,  peak: 0.52, zoomAdd: 0.40, ox: 0,   oy: 18  },
+  // S4b gentle downward drift toward Focus pill as speedometer peaks at 120 km/h
+  { start: 444,  end: 498,  peak: 0.55, zoomAdd: 0.00, ox: 0,   oy: 78  },
+  // S5 Contacts: tender, confident slow push on portrait + "She became a victim"
+  { start: 500,  end: 612,  peak: 0.58, zoomAdd: 0.16, ox: -6,  oy: 0   },
+  // S6 Calendar: graceful push into "to my busy / schedule"
+  { start: 620,  end: 734,  peak: 0.64, zoomAdd: 0.33, ox: 34,  oy: 72  },
+  // S7 Apple Notes: poetic cinema rack-in gliding right onto "fair" as golden underline draws!
+  { start: 742,  end: 866,  peak: 0.66, zoomAdd: 0.44, ox: 52,  oy: 20  },
+  // S8 Audio Message: smooth glide down-right toward "care" & glowing blue ↑ Send
+  { start: 874,  end: 1006, peak: 0.65, zoomAdd: 0.30, ox: 76,  oy: 64  },
+  // S9 Spinning Vinyl: hypnotic smooth swell into spinning 12" disc & "This one's dedicated"
+  { start: 1014, end: 1120, peak: 0.56, zoomAdd: 0.30, ox: 0,   oy: 0   },
+] as const;
+
+function evalPositionAndZoom(frame: number): { x: number; y: number; zoom: number } {
+  let x = 0;
+  let y = 0;
+  let zoom = 0.96;
+
+  // 1. Sum all 9 ultra-silky spatial glides (zero stops, C2 continuous velocity!)
+  for (const tr of TRANSITIONS) {
+    const p = silkStep(frame, tr.start, tr.end);
+    x += tr.dx * p;
+    y += tr.dy * p;
+
+    // Gentle optical crane pull-back breath spanning across each transition (never violent!)
+    const breath = smoothBell(frame, tr.start - 14, tr.end + 14, 0.5);
+    zoom -= 0.13 * breath;
+  }
+
+  // 2. Superimpose smooth raised-cosine emotional scene pushes & focal offsets
+  for (const arc of SCENE_ARCS) {
+    const b = smoothBell(frame, arc.start, arc.end, arc.peak);
+    zoom += arc.zoomAdd * b;
+    x += arc.ox * b;
+    y += arc.oy * b;
+  }
+
+  // 3. S10 "For You" Finale: unhurried, deeply emotional slow push-in right to 21.00s
+  const finalePush = silkStep(frame, 1132, 1260);
+  zoom += 0.12 * finalePush;
+  y += 8 * finalePush;
+
+  return { x, y, zoom };
+}
+
+/**
+ * Senior-Director Continuous Physics Camera Rig:
+ * - Zero piecewise dead-stops or snappy pops
+ * - 3D pitch/yaw derived purely from smooth physical camera inertia (max +-2.0 deg -> regal, weighted, never creepy!)
+ * - Ultra-gentle Steadicam breathing
  */
 export function getCameraPose(frame: number): WorldCameraPose {
-  const base = evalRawCamera(frame);
-  const breathX = Math.sin(frame * 0.042) * 3.8;
-  const breathY = Math.cos(frame * 0.035) * 3.2;
-  const breathRz = Math.sin(frame * 0.029) * 0.45;
+  const now = evalPositionAndZoom(frame);
+  const prev = evalPositionAndZoom(Math.max(0, frame - 2));
+  const next = evalPositionAndZoom(Math.min(1260, frame + 2));
+
+  // Smooth instantaneous world velocity (px per frame)
+  const vx = (next.x - prev.x) * 0.25;
+  const vy = (next.y - prev.y) * 0.25;
+
+  // Pure physical gimbal inertia: slight weighted lean ONLY while gliding, settles calmly to ~0deg on holds!
+  const inertiaRy = Math.max(-2.2, Math.min(2.2, vx * 0.042));
+  const inertiaRx = Math.max(-2.2, Math.min(2.2, -vy * 0.042));
+
+  // Ultra-subtle, slow Steadicam organic warmth (imperceptible as wobble, deeply felt as life!)
+  const floatX = Math.sin(frame * 0.019) * 3.0;
+  const floatY = Math.cos(frame * 0.016) * 2.4;
+  const floatRz = Math.sin(frame * 0.014) * 0.55;
+
   return {
-    x: base.x + breathX,
-    y: base.y + breathY,
-    zoom: base.zoom,
-    rx: base.rx,
-    ry: base.ry,
-    rz: base.rz + breathRz,
+    x: now.x + floatX,
+    y: now.y + floatY,
+    zoom: now.zoom,
+    rx: inertiaRx,
+    ry: inertiaRy,
+    rz: floatRz,
   };
 }
 
 /**
- * Computes physically accurate directional shutter motion blur from instantaneous
- * screen-space camera velocity (ZERO blur during slow glides -> 100% razor-sharp 4K;
- * silky horizontal/vertical streak blur right across the peak of every whip-pan!).
+ * Refined 180-degree Cinema Shutter Directional Motion Blur:
+ * - 0.0px during every emotional hold (100% crisp 4K!)
+ * - Silky, natural 0 -> ~10.5px -> 0 streak blur ONLY across the smooth peak of each 38-frame glide
+ *   so cards remain legible & dreamlike as they float past each other!
  */
 export function getDirectionalMotionBlur(frame: number): { bx: number; by: number } {
-  const now = evalRawCamera(frame);
-  const prev = evalRawCamera(Math.max(0, frame - 1));
-  const next = evalRawCamera(Math.min(1260, frame + 1));
+  const now = evalPositionAndZoom(frame);
+  const prev = evalPositionAndZoom(Math.max(0, frame - 1));
+  const next = evalPositionAndZoom(Math.min(1260, frame + 1));
 
-  // Central difference for symmetric zero-lag shutter blur
-  const vx = ((next.x - prev.x) * 0.5) * now.zoom;
-  const vy = ((next.y - prev.y) * 0.5) * now.zoom;
+  const vx = Math.abs(((next.x - prev.x) * 0.5) * now.zoom);
+  const vy = Math.abs(((next.y - prev.y) * 0.5) * now.zoom);
 
-  const bx = Math.max(0, Math.min(26, (Math.abs(vx) - 11) * 0.24));
-  const by = Math.max(0, Math.min(26, (Math.abs(vy) - 11) * 0.24));
-  return { bx, by };
+  // Smooth quadratic cinema-shutter ramp: 0.0 below 14 px/frame, silky 0 -> 9.5px ONLY across peak glide
+  const ramp = (v: number) => {
+    const t = Math.max(0, Math.min(1, (v - 14) / 36));
+    return Math.pow(t, 1.45) * 9.5;
+  };
+  return { bx: ramp(vx), by: ramp(vy) };
 }
 
 /**
- * Continuous world-ambient color palette holding each app's pure rich signature color
- * throughout its full scene duration and morphing ONLY across the exact 20-frame whip-pan!
+ * Continuous world-ambient color palette synced 1:1 with the 9 silk 40-frame glide windows!
+ * Holds each app's pure rich tone cleanly, then dissolves like silk during the glide.
  */
-const MOOD_FRAMES = [
-  0,    112,  // S1 FaceTime: warm plum rose (pure hold -> morphs during T1 112..134)
-  134,  224,  // S2 Voice Memos: deep crimson wine
-  246,  376,  // S3 Apple Maps: deep ocean teal
-  398,  486,  // S4 Driving Speed: deep midnight cobalt
-  508,  606,  // S5 Contacts: warm dusty mauve rose
-  628,  729,  // S6 Calendar: rich berry plum
-  750,  863,  // S7 Notes: warm late-night sepia mocha
-  884,  1000, // S8 Audio Message: twilight sapphire blue
-  1022, 1114, // S9 Spinning Vinyl: deep ruby cherry
-  1136, 1260, // S10 For You Finale: warm romantic rose-burgundy
-];
-
-const TOP_COLORS = [
-  "#823C56", "#823C56",
-  "#862040", "#862040",
-  "#1E5F7B", "#1E5F7B",
-  "#1D4C84", "#1D4C84",
-  "#8A4D63", "#8A4D63",
-  "#862F50", "#862F50",
-  "#8A7263", "#8A7263",
-  "#325A98", "#325A98",
-  "#9B2A47", "#9B2A47",
-  "#8F3955", "#8F3955",
-];
-const MID_COLORS = [
-  "#542136", "#542136",
-  "#531328", "#531328",
-  "#123C54", "#123C54",
-  "#112C54", "#112C54",
-  "#5E2E42", "#5E2E42",
-  "#561D35", "#561D35",
-  "#5B4A41", "#5B4A41",
-  "#1D3868", "#1D3868",
-  "#63172D", "#63172D",
-  "#5E2139", "#5E2139",
-];
-const BOT_COLORS = [
-  "#260D18", "#260D18",
-  "#240711", "#240711",
-  "#091F2E", "#091F2E",
-  "#081229", "#081229",
-  "#2C131E", "#2C131E",
-  "#250B18", "#250B18",
-  "#2A211D", "#2A211D",
-  "#0C1935", "#0C1935",
-  "#290913", "#290913",
-  "#260B17", "#260B17",
+const PALETTES = [
+  { top: "#823C56", mid: "#542136", bot: "#260D18" }, // S1 FaceTime: warm plum rose
+  { top: "#862040", mid: "#531328", bot: "#240711" }, // S2 Voice Memos: deep crimson wine
+  { top: "#1E5F7B", mid: "#123C54", bot: "#091F2E" }, // S3 Apple Maps: deep ocean teal
+  { top: "#1D4C84", mid: "#112C54", bot: "#081229" }, // S4 Driving Speed: deep midnight cobalt
+  { top: "#8A4D63", mid: "#5E2E42", bot: "#2C131E" }, // S5 Contacts: warm dusty mauve rose
+  { top: "#862F50", mid: "#561D35", bot: "#250B18" }, // S6 Calendar: rich berry plum
+  { top: "#8A7263", mid: "#5B4A41", bot: "#2A211D" }, // S7 Notes: warm late-night sepia mocha
+  { top: "#325A98", mid: "#1D3868", bot: "#0C1935" }, // S8 Audio Message: twilight sapphire blue
+  { top: "#9B2A47", mid: "#63172D", bot: "#290913" }, // S9 Spinning Vinyl: deep ruby cherry
+  { top: "#8F3955", mid: "#5E2139", bot: "#260B17" }, // S10 For You Finale: warm romantic rose-burgundy
 ];
 
 export function getContinuousMoodColors(frame: number): {
@@ -249,13 +205,18 @@ export function getContinuousMoodColors(frame: number): {
   mid: string;
   bottom: string;
 } {
-  const f = interpolate(frame, [0, 1260], [0, 1260], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  // Smooth continuous index 0.0 -> 9.0 driven by the exact same silkStep transitions!
+  let idx = 0;
+  for (const tr of TRANSITIONS) {
+    idx += silkStep(frame, tr.start, tr.end);
+  }
+  const i0 = Math.max(0, Math.min(PALETTES.length - 1, Math.floor(idx)));
+  const i1 = Math.max(0, Math.min(PALETTES.length - 1, i0 + 1));
+  const frac = idx - i0;
+
   return {
-    top: interpolateColors(f, MOOD_FRAMES, TOP_COLORS),
-    mid: interpolateColors(f, MOOD_FRAMES, MID_COLORS),
-    bottom: interpolateColors(f, MOOD_FRAMES, BOT_COLORS),
+    top: interpolateColors(frac, [0, 1], [PALETTES[i0].top, PALETTES[i1].top]),
+    mid: interpolateColors(frac, [0, 1], [PALETTES[i0].mid, PALETTES[i1].mid]),
+    bottom: interpolateColors(frac, [0, 1], [PALETTES[i0].bot, PALETTES[i1].bot]),
   };
 }
