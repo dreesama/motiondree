@@ -22,7 +22,10 @@ import {
   getScale,
   LiquidGlass,
 } from "../../components/AppleUI";
-import { AppleLiquidSilkWebGL } from "../../components/ThreeBackdrop";
+import {
+  AppleMusicWebGLMesh,
+  DarkStudioWebGLStage,
+} from "../../components/ThreeBackdrop";
 
 interface Scene4Props {
   config: LomlConfig;
@@ -30,11 +33,12 @@ interface Scene4Props {
 }
 
 /**
- * SCENE 4 (15.75s -> 20.25s): macOS M5 STAGE MANAGER + LIQUID GLASS LYRIC DECK
+ * SCENE 4 (15.75s -> 20.25s): DARK MACOS M5 STAGE MANAGER + REMINDERS STRIKETHROUGH + SWISS KINETIC PILLS
  * Exact vocal cues:
- * - 16.00s (f=15, peak 16.75s): "Never before" snaps cleanly into the Liquid Glass workspace
- * - 18.50s (f=165, peak 19.75s): "and never since" illuminates with Apple Intelligence prism aura!
- * - Camouflaged Watermark #2: subtle "M5 · dreemotion" tucked naturally in the macOS M5 menu bar!
+ * - 16.00s (f=15) & 16.45s (f=42): Staggered Swiss brutalist kinetic pills slam "NEVER" + "BEFORE"
+ * - 18.50s (f=165): Animated molten-gold strikethrough sweeps across + "and never since" ignites with prism aura!
+ * - Right: Rapid 4-card Quick Look 3D fanned card shuffle exploding outward into Scene 5!
+ * - Camouflaged Watermark #2: subtle "M5 · dreemotion" in the dark frosted macOS M5 menu bar!
  */
 export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
   config,
@@ -43,50 +47,66 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.55);
+  const drift = cameraDrift(frame, 0.75);
 
-  const coreDur = duration - LOML_MORPH; // 270f = 4.50s
+  const coreDur = duration - LOML_MORPH; // 270f
   const tMorphOut = coreDur - 24;
 
   const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
   const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
 
-  // Catches Scene 3's horizontal glide smoothly from the right -> fans out into Scene 5's spatial ring!
-  const entryP = easeRange(frame, [0, 28], [1, 0], CURVES.whipOut);
+  const entryP = easeRange(frame, [0, 26], [1, 0], CURVES.whipOut);
   const glideP = easeRange(frame, [20, tMorphOut], [0, 1], CURVES.cinematicEase);
   const exitP = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
 
-  const camX = entryP * 240;
-  const camScale = 0.94 + (1 - entryP) * 0.06 + glideP * 0.05 + exitP * 0.24;
-  const camRy = entryP * -14 + interpolate(glideP, [0, 1], [3, -4]);
-  const camRx = exitP * 10;
-  const exitBlur = exitP * 8;
+  const beatKick = Math.exp(-Math.pow((frame - 166) / 12, 2)) * 0.045;
+  const beatFlash = Math.exp(-Math.pow((frame - 166) / 8, 2)) * 0.24;
 
-  // Exact vocal springs
-  const line1In = appleSpring(frame, fps, 14, "smooth");
-  const line2In = appleSpring(frame, fps, 162, "smooth");
-  const line2Aura = easeRange(frame, [165, 205], [0, 1], CURVES.expoInOut);
+  const camX = entryP * 380;
+  const camScale = 0.94 + (1 - entryP) * 0.06 + glideP * 0.05 + beatKick + exitP * 0.34;
+  const camRy = entryP * -22 + interpolate(glideP, [0, 1], [4, -5]);
+  const camRx = exitP * 14;
+  const exitBlur = exitP * 10;
 
-  const card1In = appleSpring(frame, fps, 18, "smooth");
-  const card2In = appleSpring(frame, fps, 36, "smooth");
-  const card3In = appleSpring(frame, fps, 54, "smooth");
-  const cardSprings = [card1In, card2In, card3In];
+  // Staggered Swiss word-slams on "Never" (15f) + "before" (42f) + strikethrough (142f) + "and never since" (165f)
+  const pill1In = appleSpring(frame, fps, 14, "snappy");
+  const pill2In = appleSpring(frame, fps, 42, "snappy");
+  const strikeP = easeRange(frame, [135, 165], [0, 1], CURVES.expoInOut);
+  const line2In = appleSpring(frame, fps, 162, "snappy");
+  const line2Aura = easeRange(frame, [164, 204], [0, 1], CURVES.expoInOut);
+
+  const fanCards = [
+    { src: config.photos.stageCards[0], delay: 14, cap: "IMG_1230.HEIC" },
+    { src: config.photos.stageCards[1], delay: 62, cap: "Focus · M5" },
+    { src: config.photos.stageCards[2], delay: 112, cap: "IMG_1232.HEIC" },
+    { src: config.photos.spatialRing[1], delay: 162, cap: "Quick Look" },
+  ];
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#D6DFEE",
+        backgroundColor: "#080B14",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
-      {/* Authentic macOS Sequoia / M5 Pearl-Indigo Liquid Silk Wallpaper */}
-      <AppleLiquidSilkWebGL
-        palette={["#CFD8EC", "#E5EAF5", "#B8C7E4", "#F8ECE6"]}
+      {/* Rich Obsidian-Indigo-Plum Dark macOS Sequoia M5 Mesh + Bokeh */}
+      <AppleMusicWebGLMesh
+        palette={["#0A0E1E", "#223666", "#562B5A", "#12182C"]}
         timeOffset={2.6}
       />
+      <DarkStudioWebGLStage />
 
-      {/* Top macOS M5 Frosted Glass Menu Bar (Leaves clean center room for MacM5DynamicIsland!) */}
+      {beatFlash > 0.01 && (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 46% 58%, rgba(168, 130, 255, ${beatFlash.toFixed(3)}) 0%, transparent 65%)`,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+
+      {/* Dark Frosted macOS M5 Menu Bar (Camouflaged Watermark #2 on right!) */}
       <div
         style={{
           position: "absolute",
@@ -98,10 +118,10 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          background: "rgba(255, 255, 255, 0.34)",
+          background: "rgba(12, 14, 22, 0.56)",
           backdropFilter: `blur(${28 * S}px) saturate(190%)`,
           WebkitBackdropFilter: `blur(${28 * S}px) saturate(190%)`,
-          borderBottom: `${1 * S}px solid rgba(255, 255, 255, 0.55)`,
+          borderBottom: `${1 * S}px solid rgba(255, 255, 255, 0.12)`,
           zIndex: 10,
           opacity: 1 - exitP * 0.85,
         }}
@@ -114,17 +134,17 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
             fontFamily: FONTS.sfText,
             fontSize: 14 * S,
             fontWeight: 600,
-            color: "rgba(18, 22, 34, 0.82)",
+            color: "rgba(255, 255, 255, 0.88)",
           }}
         >
-          <AppleGlyph size={16 * S} color="rgba(18, 22, 34, 0.86)" />
-          <span style={{ fontWeight: 700 }}>Stage Manager</span>
-          <span style={{ opacity: 0.65 }}>File</span>
-          <span style={{ opacity: 0.65 }}>Edit</span>
-          <span style={{ opacity: 0.65 }}>Window</span>
+          <AppleGlyph size={16 * S} color="#FFFFFF" />
+          <span style={{ fontWeight: 700 }}>Reminders</span>
+          <span style={{ opacity: 0.62 }}>File</span>
+          <span style={{ opacity: 0.62 }}>Edit</span>
+          <span style={{ opacity: 0.62 }}>Window</span>
         </div>
 
-        {/* CAMOUFLAGED WATERMARK #2: Native macOS M5 Menu Bar Status Cluster */}
+        {/* CAMOUFLAGED WATERMARK #2 */}
         <div
           style={{
             display: "flex",
@@ -133,15 +153,15 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
             fontFamily: FONTS.sfText,
             fontSize: 13.5 * S,
             fontWeight: 600,
-            color: "rgba(18, 22, 34, 0.68)",
+            color: "rgba(255, 255, 255, 0.72)",
           }}
         >
           <span
             style={{
-              padding: `${2.5 * S}px ${10 * S}px`,
+              padding: `${2.5 * S}px ${11 * S}px`,
               borderRadius: 999 * S,
-              background: "rgba(255,255,255,0.48)",
-              border: `${1 * S}px solid rgba(255,255,255,0.75)`,
+              background: "rgba(255,255,255,0.10)",
+              border: `${1 * S}px solid rgba(255,255,255,0.20)`,
               letterSpacing: 0.3 * S,
             }}
           >
@@ -161,9 +181,9 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
               y: drift.y,
               rx: camRx,
               ry: camRy,
-              rz: drift.rz * 0.4,
+              rz: drift.rz * 0.45,
               scale: camScale,
-              perspective: 1850,
+              perspective: 1700,
             },
             S
           ),
@@ -172,196 +192,237 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${92 * S}px ${52 * S}px ${52 * S}px`,
-          gap: 32 * S,
+          padding: `${92 * S}px ${50 * S}px ${50 * S}px`,
+          gap: 30 * S,
         }}
       >
-        {/* LEFT RAIL: Authentic macOS Stage Manager 3D Angled Window Previews */}
+        {/* LEFT RAIL: Authentic macOS Stage Manager 3D Angled Dark-Glass Window Previews */}
         <div
           style={{
-            width: 175 * S,
+            width: 168 * S,
             display: "flex",
             flexDirection: "column",
-            gap: 24 * S,
-            transform: `perspective(${1200 * S}px) rotateY(22deg) translateX(${-exitP * 140 * S}px)`,
+            gap: 18 * S,
+            transform: `perspective(${1150 * S}px) rotateY(26deg) translateX(${-exitP * 180 * S}px)`,
             opacity: 1 - exitP * 0.9,
           }}
         >
-          {[config.photos.stageCards[0], config.photos.stageCards[2]].map((src, idx) => (
+          {[config.photos.stageCards[0], config.photos.stageCards[1], config.photos.stageCards[2]].map((src, idx) => (
             <LiquidGlass
               key={src}
               S={S}
-              radius={20}
-              blur={30}
+              radius={18}
+              blur={28}
+              dark
               style={{
-                padding: 8 * S,
-                height: 185 * S,
+                padding: 7 * S,
+                height: 158 * S,
                 display: "flex",
                 flexDirection: "column",
-                gap: 6 * S,
+                gap: 5 * S,
               }}
             >
               <div style={{ display: "flex", gap: 4 * S, paddingLeft: 4 * S }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-                  <div key={c} style={{ width: 6 * S, height: 6 * S, borderRadius: "50%", background: c }} />
+                  <div key={c} style={{ width: 5.5 * S, height: 5.5 * S, borderRadius: "50%", background: c }} />
                 ))}
               </div>
-              <div style={{ flex: 1, borderRadius: 12 * S, overflow: "hidden" }}>
+              <div style={{ flex: 1, borderRadius: 11 * S, overflow: "hidden" }}>
                 <Img
                   src={staticFile(src)}
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%" }}
                 />
               </div>
-              <div style={{ fontFamily: FONTS.sfText, fontSize: 10.5 * S, fontWeight: 600, color: "rgba(18,22,34,0.58)", paddingLeft: 4 * S }}>
-                {idx === 0 ? "Archive · 01" : "Contact Sheet"}
-              </div>
             </LiquidGlass>
           ))}
         </div>
 
-        {/* CENTER: Floating Liquid Glass Lyric & Apple Intelligence Deck */}
+        {/* CENTER: Dark macOS Reminders + Swiss Brutalist Kinetic Pill Slam + Animated Gold Strikethrough */}
         <div
           style={{
-            flex: 1.05,
+            flex: 1.08,
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            gap: 22 * S,
-            transform: `translateY(${exitP * 75 * S}px)`,
+            transform: `translateY(${exitP * 90 * S}px)`,
             opacity: 1 - exitP * 0.9,
           }}
         >
           <LiquidGlass
             S={S}
-            radius={34}
+            radius={32}
             blur={52}
+            dark
             siriAura={line2Aura > 0.25}
             style={{
-              padding: `${38 * S}px ${42 * S}px`,
+              padding: `${34 * S}px ${38 * S}px`,
               display: "flex",
               flexDirection: "column",
-              gap: 24 * S,
+              gap: 22 * S,
             }}
           >
-            {/* Header Strip */}
+            {/* Reminders Top Strip */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 * S }}>
-                <div
-                  style={{
-                    width: 10 * S,
-                    height: 10 * S,
-                    borderRadius: "50%",
-                    background: line2Aura > 0.25 ? "#9D7BFF" : config.accentBlue,
-                    boxShadow: `0 0 ${12 * S}px ${line2Aura > 0.25 ? "rgba(157,123,255,0.8)" : "rgba(10,132,255,0.6)"}`,
-                  }}
-                />
-                <span
-                  style={{
-                    fontFamily: FONTS.sfText,
-                    fontSize: 13 * S,
-                    fontWeight: 700,
-                    letterSpacing: 1.1 * S,
-                    color: "rgba(20, 26, 38, 0.56)",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  Apple Intelligence · Memory Cue
+                <div style={{ display: "flex", gap: 7 * S }}>
+                  {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+                    <div key={c} style={{ width: 11 * S, height: 11 * S, borderRadius: "50%", background: c }} />
+                  ))}
+                </div>
+                <span style={{ fontFamily: FONTS.sfDisplay, fontSize: 22 * S, fontWeight: 700, color: config.accentGold, marginLeft: 8 * S }}>
+                  Memories
                 </span>
               </div>
-              <span style={{ fontFamily: FONTS.sfText, fontSize: 13 * S, fontWeight: 600, color: "rgba(20, 26, 38, 0.44)" }}>
-                00:16
+              <span style={{ fontFamily: FONTS.sfDisplay, fontSize: 26 * S, fontWeight: 700, color: "rgba(255,255,255,0.42)" }}>
+                03
               </span>
             </div>
 
-            {/* Line 1 (16.00s): "Never before" */}
-            <div
-              style={{
-                fontFamily: FONTS.sfDisplay,
-                fontSize: 64 * S,
-                fontWeight: 700,
-                color: "#121722",
-                letterSpacing: -1.8 * S,
-                lineHeight: 1.02,
-                opacity: line1In,
-                transform: `translateY(${(1 - line1In) * 28 * S}px)`,
-              }}
-            >
-              {config.lyrics.s4Line1}
+            {/* Staggered Swiss Brutalist Kinetic Word-Slams ("NEVER" + "BEFORE") */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 14 * S, alignItems: "center" }}>
+              <div
+                style={{
+                  padding: `${12 * S}px ${26 * S}px`,
+                  borderRadius: 18 * S,
+                  background: "#FFFFFF",
+                  color: "#0A0C12",
+                  fontFamily: FONTS.sfDisplay,
+                  fontSize: 52 * S,
+                  fontWeight: 800,
+                  letterSpacing: -1.6 * S,
+                  lineHeight: 1,
+                  opacity: pill1In,
+                  transform: `scale(${0.75 + 0.25 * pill1In}) translateY(${(1 - pill1In) * 28 * S}px)`,
+                  boxShadow: `0 ${12 * S}px ${30 * S}px rgba(255,255,255,0.22)`,
+                }}
+              >
+                Never
+              </div>
+              <div
+                style={{
+                  padding: `${12 * S}px ${26 * S}px`,
+                  borderRadius: 18 * S,
+                  background: "linear-gradient(135deg, #FFD68E 0%, #E6A64E 100%)",
+                  color: "#120F0A",
+                  fontFamily: FONTS.sfDisplay,
+                  fontSize: 52 * S,
+                  fontWeight: 800,
+                  letterSpacing: -1.6 * S,
+                  lineHeight: 1,
+                  opacity: pill2In,
+                  transform: `scale(${0.75 + 0.25 * pill2In}) translateY(${(1 - pill2In) * 28 * S}px)`,
+                  boxShadow: `0 ${12 * S}px ${34 * S}px rgba(230,184,106,0.38)`,
+                }}
+              >
+                before
+              </div>
             </div>
 
-            {/* Divider Hairline */}
-            <div style={{ height: 1 * S, background: "rgba(20, 26, 38, 0.10)" }} />
+            {/* Interactive macOS Reminder Strikethrough Line */}
+            <div style={{ display: "flex", alignItems: "center", gap: 14 * S, paddingTop: 4 * S }}>
+              <div
+                style={{
+                  width: 24 * S,
+                  height: 24 * S,
+                  borderRadius: "50%",
+                  border: `${2 * S}px solid ${strikeP > 0.3 ? "#FF6B57" : config.accentGold}`,
+                  background: strikeP > 0.3 ? "rgba(255,107,87,0.22)" : "transparent",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 13 * S,
+                  fontWeight: 700,
+                  color: "#FF6B57",
+                }}
+              >
+                {strikeP > 0.3 ? "✕" : ""}
+              </div>
+              <div style={{ position: "relative", fontFamily: FONTS.sfText, fontSize: 23 * S, fontWeight: 500, color: "rgba(255,255,255,0.52)" }}>
+                <span>“Better safe than starry-eyed”</span>
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: "52%",
+                    height: 3 * S,
+                    width: `${strikeP * 100}%`,
+                    background: "linear-gradient(90deg, #FF6B57, #FFD28A)",
+                    boxShadow: `0 0 ${12 * S}px #FF6B57`,
+                    borderRadius: 2 * S,
+                  }}
+                />
+              </div>
+            </div>
 
-            {/* Line 2 (18.50s): "and never since" */}
+            {/* Divider */}
+            <div style={{ height: 1 * S, background: "rgba(255, 255, 255, 0.12)" }} />
+
+            {/* Beat 18.50s: "and never since" erupts in luminous Prism Serif! */}
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 16 * S,
                 opacity: line2In,
-                transform: `translateY(${(1 - line2In) * 26 * S}px)`,
+                transform: `translateY(${(1 - line2In) * 28 * S}px) scale(${0.92 + 0.08 * line2In})`,
+                transformOrigin: "left center",
               }}
             >
-              <div
+              <span
                 style={{
                   fontFamily: FONTS.editorialSerif,
                   fontStyle: "italic",
-                  fontSize: 72 * S,
+                  fontSize: 74 * S,
                   fontWeight: 600,
                   letterSpacing: -1.6 * S,
-                  lineHeight: 1.02,
-                  color: line2Aura > 0.3 ? "#3B3782" : "#121722",
-                  textShadow:
-                    line2Aura > 0.3
-                      ? `0 0 ${28 * S}px rgba(138, 114, 255, ${(line2Aura * 0.42).toFixed(3)})`
-                      : undefined,
+                  lineHeight: 1.0,
+                  color: line2Aura > 0.25 ? "#FFE5B4" : "#FFFFFF",
+                  textShadow: `0 0 ${(14 + line2Aura * 42) * S}px rgba(182, 144, 255, ${(0.25 + line2Aura * 0.65).toFixed(3)})`,
                 }}
               >
                 {config.lyrics.s4Line2}
-              </div>
+              </span>
             </div>
           </LiquidGlass>
         </div>
 
-        {/* RIGHT: 3D Fanned Tactile Framed Memory Cards -> Expand outward into Scene 5's Spatial Ring! */}
+        {/* RIGHT: RAPID-FIRE 4-CARD 3D QUICK LOOK SHUFFLE -> EXPLODES INTO SCENE 5 RING! */}
         <div
           style={{
             flex: 0.92,
             position: "relative",
-            height: 580 * S,
+            height: 600 * S,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          {config.photos.stageCards.map((src, i) => {
-            const sp = cardSprings[i];
-            const baseRot = (i - 1) * 8.5;
-            const baseX = (i - 1) * 56;
-            const baseY = Math.abs(i - 1) * 22;
-            // On exit morph, cards fan smoothly wider horizontally to bridge into Scene 5's 5-card ring!
-            const fanX = baseX + (i - 1) * exitP * 195;
-            const fanRot = baseRot * (1 - exitP * 0.6);
-            const cardScale = 0.88 + 0.12 * sp + (i === 1 ? exitP * 0.08 : 0);
+          {fanCards.map((c, i) => {
+            const sp = appleSpring(frame, fps, c.delay, "snappy");
+            const offset = i - 1.5;
+            const baseRot = offset * 7.5;
+            const baseX = offset * 44;
+            const baseY = Math.abs(offset) * 18;
+            const fanX = baseX + offset * exitP * 240;
+            const fanRot = baseRot * (1 - exitP * 0.7);
+            const cardScale = 0.84 + 0.16 * sp + (i === 3 ? exitP * 0.1 : 0);
 
             return (
               <div
-                key={src}
+                key={c.src + i}
                 style={{
                   position: "absolute",
-                  zIndex: i === 1 ? 3 : i === 2 ? 2 : 1,
+                  zIndex: i + 1,
                   opacity: sp,
-                  transform: `translate3d(${fanX * S}px, ${(baseY + (1 - sp) * 65) * S}px, 0) rotate(${fanRot}deg) scale(${cardScale})`,
+                  transform: `translate3d(${fanX * S}px, ${(baseY + (1 - sp) * 85) * S}px, 0) rotate(${fanRot + (1 - sp) * 16}deg) scale(${cardScale})`,
                 }}
               >
                 <FramedMemoryCard
                   S={S}
-                  src={src}
+                  src={c.src}
                   width={295}
                   height={395}
-                  variant={i === 1 ? "liquidGlass" : "polaroid"}
-                  caption={i === 0 ? "Still · 09" : i === 1 ? "Focus · M5" : "Grain · 16"}
-                  microTag={i === 1 ? "RAW" : "35mm"}
+                  variant={i % 2 === 1 ? "darkGlass" : "polaroid"}
+                  siriAura={i === 3 && line2Aura > 0.3}
+                  caption={c.cap}
+                  microTag="RAW"
                 />
               </div>
             );

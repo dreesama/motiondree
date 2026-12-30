@@ -21,71 +21,95 @@ import {
   getScale,
   LiquidGlass,
 } from "../../components/AppleUI";
-import { AppleLiquidSilkWebGL } from "../../components/ThreeBackdrop";
+import {
+  AppleMusicWebGLMesh,
+  DarkStudioWebGLStage,
+} from "../../components/ThreeBackdrop";
 
 interface Scene1Props {
   config: LomlConfig;
   duration: number;
 }
 
+/**
+ * SCENE 1 (00.00s -> 06.00s): DARK-MODE OBSIDIAN APPLE NOTES + RAPID 4-CARD POLAROID BURST + PRISM iMESSAGE
+ * Exact vocal sync:
+ * - 01.50s (90f): "I said, I don't mind" types kinetically with glowing gold highlight pill
+ * - 00.6s -> 03.0s: 4 framed Polaroid/Dark-Glass memories rapid-slam & fan in 3D space!
+ * - 03.75s (225f): Dark Prism iMessage pill whips in ("..." -> "it takes time") -> aggressive 3D Z-dive into Midnight 3D Maps!
+ */
 export const Scene1AppleNotes: React.FC<Scene1Props> = ({ config, duration }) => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.6);
+  const drift = cameraDrift(frame, 0.9);
 
-  const coreDur = duration - LOML_MORPH; // 360f = 6.00s
-  // Exact vocal sync:
-  // 01.50s (90f): "I said, I don't mind" starts typing!
-  // 03.75s (225f): "it takes time" iMessage bubble morphs from typing dots!
-  // 05.55s (333f) -> 06.35s (382f): Creative 3D flip-and-zoom morph straight into 3D Apple Maps!
+  const coreDur = duration - LOML_MORPH; // 360f
   const tMorphStart = coreDur - 24;
 
-  const loopIn = easeRange(frame, [0, 20], [0, 1], CURVES.appleGlide);
+  const loopIn = easeRange(frame, [0, 16], [0, 1], CURVES.appleGlide);
   const morphOut = easeRange(frame, [tMorphStart, duration], [0, 1], CURVES.expoInOut);
   const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
 
-  // Smooth 3D keynote camera arc -> dives into the Liquid Glass Note as it morphs into 3D Apple Maps!
-  const entryScale = easeRange(frame, [0, 36], [1.06, 1.0], CURVES.appleGlide);
-  const gentlePush = easeRange(frame, [30, tMorphStart], [0, 0.06], CURVES.cinematicEase);
-  const camScale = entryScale + gentlePush + morphOut * 0.55;
-  const camRx = easeRange(frame, [0, 38], [5, 0], CURVES.appleGlide) + morphOut * 18;
-  const camRy = easeRange(frame, [0, 38], [-6, 1.5], CURVES.appleGlide) + morphOut * -14;
-  const camY = -morphOut * 85;
-  const morphBlur = morphOut * 8;
+  // Aggressive flashy 3D keynote whip-in -> micro-beat pushes -> dramatic Z-dive morph into 3D Apple Maps!
+  const whipIn = easeRange(frame, [0, 32], [1, 0], CURVES.whipOut);
+  const beatKick1 = Math.exp(-Math.pow((frame - 90) / 14, 2)) * 0.035;
+  const beatKick2 = Math.exp(-Math.pow((frame - 225) / 12, 2)) * 0.045;
+  const camScale = 1.0 + whipIn * 0.24 + beatKick1 + beatKick2 + morphOut * 1.15;
+  const camRx = whipIn * 18 + 2.5 + morphOut * 20;
+  const camRy = whipIn * -24 + interpolate(frame, [24, tMorphStart], [-4.5, 4.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) - morphOut * 18;
+  const camRz = whipIn * -5 - morphOut * 10;
+  const morphBlur = morphOut * 10;
 
-  // Live typing synced to "I said, I don't mind" (01.35s -> 03.20s = f=81 -> f=192)
+  // Live typing synced to "I said, I don't mind" (78 -> 182f)
   const fullTyped = config.lyrics.s1Line1;
   const charsShown = Math.floor(
-    interpolate(frame, [78, 188], [0, fullTyped.length], {
+    interpolate(frame, [76, 182], [0, fullTyped.length], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     })
   );
   const typedText = fullTyped.slice(0, charsShown);
-  const caretOn = Math.floor(frame / 15) % 2 === 0 || charsShown < fullTyped.length;
+  const caretOn = Math.floor(frame / 14) % 2 === 0 || charsShown < fullTyped.length;
+  const highlightSweep = easeRange(frame, [132, 186], [0, 1], CURVES.expoInOut);
 
-  // Framed Polaroids glide softly into place
-  const p1In = appleSpring(frame, fps, 14, "smooth");
-  const p2In = appleSpring(frame, fps, 34, "smooth");
+  // Rapid 4-card framed Polaroid/DarkGlass burst on micro-beats!
+  const burstCards = [
+    { src: config.photos.notesPhotoA, delay: 24, x: 18, y: 12, rot: -10, variant: "polaroid" as const, cap: "01 · stillness" },
+    { src: config.photos.notesPhotoB, delay: 68, x: 170, y: 24, rot: 7.5, variant: "darkGlass" as const, cap: "02 · 35mm" },
+    { src: config.photos.mapsPinA, delay: 112, x: 42, y: 215, rot: -5.5, variant: "darkGlass" as const, cap: "03 · midnight" },
+    { src: config.photos.stageCards[0], delay: 156, x: 205, y: 200, rot: 9.5, variant: "polaroid" as const, cap: "04 · raw" },
+  ];
 
-  // Liquid Glass iMessage pill enters at 03.2s (192f) with "..." -> morphs to "it takes time" at exact 03.75s (225f)!
-  const msgIn = appleSpring(frame, fps, 192, "smooth");
+  // Prism iMessage pill whips in at 192f ("...") -> slams to "it takes time" at exact 03.75s (225f)!
+  const msgIn = appleSpring(frame, fps, 190, "snappy");
   const msgReveal = easeRange(frame, [220, 236], [0, 1], CURVES.expoInOut);
+  const flashPulse = Math.exp(-Math.pow((frame - 226) / 7, 2)) * 0.22;
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#DCE4F0",
+        backgroundColor: "#070912",
         overflow: "hidden",
         opacity: exitFade,
       }}
     >
-      {/* Authentic iOS 26 / MacBook Pro M5 Pearl-Alpine Liquid Silk Wallpaper */}
-      <AppleLiquidSilkWebGL
-        palette={["#CFD9E8", "#E6ECF5", "#BFCDE3", "#FFF8EE"]}
+      {/* Moody Apple Music Dark Obsidian-Sapphire-Plum Fluid Mesh + Bokeh */}
+      <AppleMusicWebGLMesh
+        palette={["#090D1C", "#1E305C", "#542B52", "#101628"]}
         timeOffset={0}
       />
+      <DarkStudioWebGLStage />
+
+      {/* Warm beat flash hit on "it takes time" */}
+      {flashPulse > 0.01 && (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 65% 65%, rgba(255, 224, 172, ${flashPulse.toFixed(3)}) 0%, transparent 65%)`,
+            pointerEvents: "none",
+          }}
+        />
+      )}
 
       {/* 3D Camera Stage */}
       <AbsoluteFill
@@ -94,12 +118,12 @@ export const Scene1AppleNotes: React.FC<Scene1Props> = ({ config, duration }) =>
           transform: cameraTransform(
             {
               x: drift.x,
-              y: camY + drift.y,
+              y: drift.y - morphOut * 70,
               rx: camRx,
               ry: camRy,
-              rz: drift.rz * 0.45,
+              rz: camRz + drift.rz * 0.5,
               scale: camScale,
-              perspective: 1850,
+              perspective: 1650,
             },
             S
           ),
@@ -109,29 +133,32 @@ export const Scene1AppleNotes: React.FC<Scene1Props> = ({ config, duration }) =>
           justifyContent: "center",
         }}
       >
-        {/* Main Floating iOS 26 Liquid Glass Notes Window */}
+        {/* Main Floating Dark Obsidian iOS 26 / macOS M5 Liquid Glass Notes Window */}
         <LiquidGlass
           S={S}
-          radius={36}
-          blur={50}
+          radius={32}
+          blur={48}
+          dark
+          siriAura={msgReveal > 0.4}
           style={{
-            width: 1180 * S,
-            height: 760 * S,
-            marginTop: 46 * S,
+            width: 1240 * S,
+            height: 785 * S,
+            marginTop: 52 * S,
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",
           }}
         >
-          {/* Glass Window Header Bar */}
+          {/* Dark macOS Window Titlebar */}
           <div
             style={{
-              height: 54 * S,
-              borderBottom: `${1 * S}px solid rgba(255,255,255,0.52)`,
+              height: 52 * S,
+              borderBottom: `${1 * S}px solid rgba(255,255,255,0.12)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              padding: `0 ${26 * S}px`,
+              padding: `0 ${24 * S}px`,
+              background: "rgba(255,255,255,0.03)",
             }}
           >
             <div style={{ display: "flex", gap: 9 * S }}>
@@ -139,157 +166,182 @@ export const Scene1AppleNotes: React.FC<Scene1Props> = ({ config, duration }) =>
                 <div key={c} style={{ width: 13 * S, height: 13 * S, borderRadius: "50%", background: c }} />
               ))}
             </div>
-            <div style={{ fontFamily: FONTS.sfText, fontSize: 15 * S, fontWeight: 600, color: "rgba(20,26,38,0.62)" }}>
-              Notes — {config.dateStamp}
+            <div style={{ fontFamily: FONTS.sfText, fontSize: 14.5 * S, fontWeight: 600, color: "rgba(255,255,255,0.68)" }}>
+              Notes — iCloud
             </div>
-            <div style={{ fontFamily: FONTS.sfText, fontSize: 13 * S, fontWeight: 600, color: "rgba(20,26,38,0.38)" }}>
-              iCloud
+            <div style={{ fontFamily: FONTS.sfText, fontSize: 13 * S, fontWeight: 600, color: config.accentGold }}>
+              {config.shortDate} · 11:59 PM
             </div>
           </div>
 
-          {/* Content Grid: Left Typography + Right Framed Polaroid Memories */}
-          <div style={{ flex: 1, display: "flex", padding: `${42 * S}px ${52 * S}px`, gap: 44 * S, alignItems: "center" }}>
-            {/* Left Column: Live Keystroke Lyric + iMessage Liquid Glass Bubble */}
-            <div style={{ flex: 1.05, display: "flex", flexDirection: "column", justifyContent: "center", gap: 26 * S }}>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8 * S,
-                  alignSelf: "flex-start",
-                  padding: `${6 * S}px ${14 * S}px`,
-                  borderRadius: 999 * S,
-                  background: "rgba(255,255,255,0.58)",
-                  border: `${1 * S}px solid rgba(255,255,255,0.85)`,
-                  fontFamily: FONTS.sfText,
-                  fontSize: 13 * S,
-                  fontWeight: 700,
-                  letterSpacing: 1.2 * S,
-                  color: "rgba(20,26,38,0.68)",
-                }}
-              >
-                <span>NOTE · 01</span>
-                <span style={{ opacity: 0.4 }}>•</span>
-                <span>{config.trackTitle.toUpperCase()}</span>
+          {/* Body: Authentic Dark Sidebar + Editor + Rapid 4-Card 3D Polaroid Burst */}
+          <div style={{ flex: 1, display: "flex", flexDirection: "row", minHeight: 0 }}>
+            {/* Left Pinned Sidebar (like v1's iconic Notes chrome!) */}
+            <div
+              style={{
+                width: 245 * S,
+                borderRight: `${1 * S}px solid rgba(255,255,255,0.10)`,
+                padding: `${22 * S}px ${16 * S}px`,
+                background: "rgba(0,0,0,0.22)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 12 * S,
+              }}
+            >
+              <div style={{ fontFamily: FONTS.sfText, fontSize: 11 * S, fontWeight: 700, letterSpacing: 1.4 * S, color: "rgba(255,255,255,0.42)", paddingLeft: 10 * S }}>
+                PINNED
               </div>
-
-              {/* Typed Lyric Line ("I said, I don't mind") */}
-              <div
-                style={{
-                  fontFamily: FONTS.editorialSerif,
-                  fontStyle: "italic",
-                  fontSize: 82 * S,
-                  fontWeight: 600,
-                  color: "#141822",
-                  letterSpacing: -2.2 * S,
-                  lineHeight: 1.04,
-                  minHeight: 175 * S,
-                }}
-              >
-                <span>{typedText}</span>
-                <span
+              {[
+                { title: "loml · draft", sub: "11:59 PM · Taylor Swift", active: true },
+                { title: "starry-eyed", sub: "Yesterday · 4 photos", active: false },
+                { title: "midnight 35mm", sub: "Dec 24 · voice memo", active: false },
+              ].map((item) => (
+                <div
+                  key={item.title}
                   style={{
-                    display: "inline-block",
-                    width: 4 * S,
-                    height: 68 * S,
-                    background: config.accentBlue,
-                    marginLeft: 5 * S,
-                    borderRadius: 3 * S,
-                    verticalAlign: "middle",
-                    opacity: caretOn ? 1 : 0,
-                  }}
-                />
-              </div>
-
-              {/* iOS 26 Liquid Glass iMessage Pill ("..." -> "it takes time" on exact 03.75s beat!) */}
-              <div
-                style={{
-                  opacity: msgIn,
-                  transform: `translateY(${(1 - msgIn) * 32 * S}px) scale(${0.92 + 0.08 * msgIn})`,
-                  alignSelf: "flex-start",
-                }}
-              >
-                <LiquidGlass
-                  S={S}
-                  radius={28}
-                  blur={38}
-                  siriAura={msgReveal > 0.4}
-                  style={{
-                    padding: `${16 * S}px ${28 * S}px`,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 16 * S,
+                    padding: `${12 * S}px ${14 * S}px`,
+                    borderRadius: 14 * S,
+                    background: item.active
+                      ? "linear-gradient(135deg, rgba(230,184,106,0.26) 0%, rgba(168,124,255,0.16) 100%)"
+                      : "rgba(255,255,255,0.03)",
+                    border: item.active ? `${1 * S}px solid rgba(230,184,106,0.42)` : `${1 * S}px solid transparent`,
                   }}
                 >
-                  <div style={{ width: 42 * S, height: 42 * S, borderRadius: "50%", overflow: "hidden", border: `${2 * S}px solid #FFFFFF` }}>
-                    <Img src={staticFile(config.photos.avatar)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 16 * S, fontWeight: 700, color: item.active ? "#FFE6B5" : "rgba(255,255,255,0.75)" }}>
+                    {item.title}
                   </div>
-                  {msgReveal < 0.45 ? (
-                    <div style={{ display: "flex", gap: 6 * S, padding: `${8 * S}px ${6 * S}px` }}>
-                      {[0, 1, 2].map((d) => (
-                        <div
-                          key={d}
-                          style={{
-                            width: 9 * S,
-                            height: 9 * S,
-                            borderRadius: "50%",
-                            background: "#1B2230",
-                            opacity: 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(frame * 0.36 + d * 1.1)),
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        fontFamily: FONTS.sfDisplay,
-                        fontSize: 32 * S,
-                        fontWeight: 700,
-                        color: "#141822",
-                        letterSpacing: -0.6 * S,
-                        opacity: interpolate(msgReveal, [0.45, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-                      }}
-                    >
-                      {config.lyrics.s1Line2}
-                    </div>
-                  )}
-                </LiquidGlass>
-              </div>
+                  <div style={{ fontFamily: FONTS.sfText, fontSize: 12 * S, color: "rgba(255,255,255,0.45)", marginTop: 3 * S }}>
+                    {item.sub}
+                  </div>
+                </div>
+              ))}
             </div>
 
-            {/* Right Column: Overlapping Tactile Framed Polaroids (NEVER raw full-bleed photos!) */}
-            <div style={{ flex: 0.95, position: "relative", height: 540 * S }}>
-              <FramedMemoryCard
-                S={S}
-                src={config.photos.notesPhotoA}
-                width={360}
-                height={340}
-                variant="polaroid"
-                caption="35mm · stillness"
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  top: 22 * S,
-                  opacity: p1In,
-                  transform: `rotate(${-6 + (1 - p1In) * -8}deg) translateY(${(1 - p1In) * 40 * S}px)`,
-                }}
-              />
-              <FramedMemoryCard
-                S={S}
-                src={config.photos.notesPhotoB}
-                width={330}
-                height={400}
-                variant="polaroid"
-                caption="01:18"
-                microTag="f/1.4"
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  bottom: 0,
-                  opacity: p2In,
-                  transform: `rotate(${5.5 + (1 - p2In) * 8}deg) translateY(${(1 - p2In) * 50 * S}px)`,
-                }}
-              />
+            {/* Right Main Note Canvas */}
+            <div style={{ flex: 1, display: "flex", flexDirection: "row", padding: `${34 * S}px ${38 * S}px`, gap: 28 * S, alignItems: "center" }}>
+              {/* Editor Typography + Prism iMessage Slam */}
+              <div style={{ flex: 0.96, display: "flex", flexDirection: "column", justifyContent: "center", gap: 24 * S }}>
+                <div style={{ fontFamily: FONTS.sfText, fontSize: 13 * S, fontWeight: 600, color: "rgba(255,255,255,0.44)", letterSpacing: 0.6 * S }}>
+                  {config.dateStamp}
+                </div>
+
+                {/* Live Typed Lyric with Glowing Champagne-Gold Accent Sweep */}
+                <div
+                  style={{
+                    fontFamily: FONTS.editorialSerif,
+                    fontStyle: "italic",
+                    fontSize: 78 * S,
+                    fontWeight: 600,
+                    color: "#FFFFFF",
+                    letterSpacing: -2.0 * S,
+                    lineHeight: 1.04,
+                    minHeight: 170 * S,
+                    textShadow: `0 0 ${(12 + highlightSweep * 28) * S}px rgba(255, 214, 146, ${(0.18 + highlightSweep * 0.44).toFixed(3)})`,
+                  }}
+                >
+                  <span>{typedText}</span>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      width: 4 * S,
+                      height: 64 * S,
+                      background: config.accentGold,
+                      marginLeft: 5 * S,
+                      borderRadius: 3 * S,
+                      verticalAlign: "middle",
+                      opacity: caretOn ? 1 : 0,
+                      boxShadow: `0 0 ${14 * S}px ${config.accentGold}`,
+                    }}
+                  />
+                </div>
+
+                {/* Dark Prism Liquid Glass iMessage Slam ("..." -> "it takes time") */}
+                <div
+                  style={{
+                    opacity: msgIn,
+                    transform: `translate3d(${(1 - msgIn) * 65 * S}px, ${(1 - msgIn) * 28 * S}px, 0) scale(${0.88 + 0.12 * msgIn})`,
+                    alignSelf: "flex-start",
+                  }}
+                >
+                  <LiquidGlass
+                    S={S}
+                    radius={28}
+                    blur={38}
+                    dark
+                    siriAura={msgReveal > 0.35}
+                    style={{
+                      padding: `${16 * S}px ${28 * S}px`,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 16 * S,
+                    }}
+                  >
+                    <div style={{ width: 44 * S, height: 44 * S, borderRadius: "50%", overflow: "hidden", border: `${2 * S}px solid rgba(255,224,174,0.85)` }}>
+                      <Img src={staticFile(config.photos.avatar)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    </div>
+                    {msgReveal < 0.45 ? (
+                      <div style={{ display: "flex", gap: 6 * S, padding: `${8 * S}px ${6 * S}px` }}>
+                        {[0, 1, 2].map((d) => (
+                          <div
+                            key={d}
+                            style={{
+                              width: 9 * S,
+                              height: 9 * S,
+                              borderRadius: "50%",
+                              background: "#FFE5B4",
+                              opacity: 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(frame * 0.42 + d * 1.1)),
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          fontFamily: FONTS.sfDisplay,
+                          fontSize: 34 * S,
+                          fontWeight: 700,
+                          color: "#FFE9C2",
+                          letterSpacing: -0.7 * S,
+                          textShadow: `0 0 ${22 * S}px rgba(255, 214, 146, 0.55)`,
+                        }}
+                      >
+                        {config.lyrics.s1Line2}
+                      </div>
+                    )}
+                  </LiquidGlass>
+                </div>
+              </div>
+
+              {/* Right Column: RAPID 4-CARD FRAMED POLAROID & DARK-GLASS BURST */}
+              <div style={{ flex: 1.04, position: "relative", height: 545 * S }}>
+                {burstCards.map((c, idx) => {
+                  const sp = appleSpring(frame, fps, c.delay, "snappy");
+                  const hoverBob = Math.sin(frame * 0.06 + idx * 1.4) * 5;
+                  return (
+                    <div
+                      key={c.src + idx}
+                      style={{
+                        position: "absolute",
+                        left: c.x * S,
+                        top: (c.y + hoverBob) * S,
+                        zIndex: idx + 1,
+                        opacity: sp,
+                        transform: `translate3d(0, ${(1 - sp) * 85 * S}px, 0) rotate(${c.rot + (1 - sp) * (idx % 2 === 0 ? -18 : 18)}deg) scale(${0.72 + 0.28 * sp})`,
+                      }}
+                    >
+                      <FramedMemoryCard
+                        S={S}
+                        src={c.src}
+                        width={255}
+                        height={305}
+                        variant={c.variant}
+                        caption={c.cap}
+                        microTag="f/1.4"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </LiquidGlass>

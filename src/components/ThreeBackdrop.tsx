@@ -342,9 +342,10 @@ export const StarlightWebGLStage: React.FC<{
 };
 
 /**
- * REAL THREE.JS 3D APPLE MAPS FLYOVER CITYSCAPE
- * Authentic Apple Maps Detailed City Experience (DCE) extruded architectural blocks,
- * glowing navigation route line, twilight alpine fog, and dynamic orbital flyover camera!
+ * REAL THREE.JS MIDNIGHT CYBER-LUXURY 3D APPLE MAPS FLYOVER CITYSCAPE
+ * Dark-Mode Apple Maps Detailed City Experience (DCE) extruded obsidian-glass towers,
+ * glowing rooftop neon trim, electric cyan-blue navigation route + speed pulse,
+ * and aggressive cinematic 3D drone flyover banking through the skyline!
  */
 interface CityBlock {
   x: number;
@@ -354,24 +355,24 @@ interface CityBlock {
   h: number;
   color: string;
   hasCrown: boolean;
+  accentColor: string;
 }
 
 const AppleMapsCityMesh: React.FC<{ progress: number }> = ({ progress }) => {
   const blocks = useMemo<CityBlock[]>(() => {
     const out: CityBlock[] = [];
-    const palette = ["#E7ECF3", "#DCE4F0", "#CFD9E8", "#ECE7DF", "#D7E0EC"];
+    const palette = ["#11192E", "#16213B", "#1B2644", "#0F1629", "#1E2640"];
+    const accents = ["#38B6FF", "#FFD28A", "#9E7BFF", "#4CE0FF"];
     for (let gx = -5; gx <= 5; gx++) {
-      for (let gz = -5; gz <= 5; gz++) {
-        // Carve out main glowing avenue along gx === 0 and cross street gz === 0
+      for (let gz = -6; gz <= 5; gz++) {
+        // Carve out main glowing neon avenue along gx === 0 and cross boulevard gz === 0
         if (gx === 0 || gz === 0) continue;
-        // Deterministic pseudo-random architectural heights
         const seed = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
         const distCenter = Math.sqrt(gx * gx + gz * gz);
-        // Leave a calm Apple Maps park block at (-2, -1) and (2, 1)
         if ((gx === -2 && gz === -1) || (gx === 2 && gz === 1)) continue;
-        const baseH = distCenter < 2.6 ? 1.4 + seed * 2.8 : 0.55 + seed * 1.65;
-        const w = 1.12 + (seed * 0.28);
-        const d = 1.12 + (((seed * 7) % 1) * 0.28);
+        const baseH = distCenter < 2.8 ? 1.8 + seed * 3.8 : 0.7 + seed * 2.1;
+        const w = 1.14 + seed * 0.28;
+        const d = 1.14 + (((seed * 7) % 1) * 0.28);
         out.push({
           x: gx * 2.05,
           z: gz * 2.05,
@@ -379,82 +380,96 @@ const AppleMapsCityMesh: React.FC<{ progress: number }> = ({ progress }) => {
           d,
           h: baseH,
           color: palette[Math.floor(seed * palette.length) % palette.length],
-          hasCrown: baseH > 2.6,
+          hasCrown: baseH > 2.8,
+          accentColor: accents[Math.floor(seed * 13) % accents.length],
         });
       }
     }
     return out;
   }, []);
 
-  // Flyover orbital banking + graceful climb toward the sky on the exit!
-  const rotY = -0.35 + progress * 0.58;
-  const tiltX = 0.08 + progress * 0.06;
-  const flyZ = -3.8 + progress * 6.4;
-  const flyY = -1.1 - Math.max(0, progress - 0.72) * 3.8;
+  // Dramatic cinematic low-altitude 3D drone banking swoop -> sky-climb launch!
+  const rotY = -0.52 + progress * 0.96;
+  const tiltX = 0.04 + progress * 0.14;
+  const bankZ = -0.11 + Math.sin(progress * Math.PI) * 0.22;
+  const flyZ = -5.2 + progress * 9.2;
+  const flyY = -1.35 - Math.max(0, progress - 0.74) * 4.6;
+  const pulseZ = 4.5 - progress * 14.0;
 
   return (
-    <group rotation={[tiltX, rotY, -0.04 + progress * 0.06]} position={[0, flyY, flyZ]}>
-      {/* Apple Maps Clean Architectural Ground Plane */}
+    <group rotation={[tiltX, rotY, bankZ]} position={[0, flyY, flyZ]}>
+      {/* Midnight Obsidian Architectural Ground Grid */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[44, 44]} />
-        <meshStandardMaterial color="#C8D3E3" roughness={0.88} metalness={0.05} />
+        <planeGeometry args={[52, 52]} />
+        <meshStandardMaterial color="#070B16" roughness={0.62} metalness={0.35} />
       </mesh>
 
-      {/* Apple Maps Emerald Park Blocks */}
+      {/* Dark Emerald Illuminated Park Plazas */}
       {[
         [-4.1, -2.05],
         [4.1, 2.05],
       ].map(([px, pz], idx) => (
-        <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[px, 0.02, pz]}>
-          <planeGeometry args={[1.68, 1.68]} />
-          <meshStandardMaterial color="#B5DEC6" roughness={0.9} />
+        <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[px, 0.025, pz]}>
+          <planeGeometry args={[1.72, 1.72]} />
+          <meshStandardMaterial color="#113836" emissive="#0B2A2B" emissiveIntensity={0.6} roughness={0.8} />
         </mesh>
       ))}
 
-      {/* Main Illuminated Apple Maps Navigation Route Ribbon (Avenue + Turn!) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-        <planeGeometry args={[0.42, 26]} />
-        <meshBasicMaterial color="#0A84FF" transparent opacity={0.88} />
+      {/* Main Illuminated Electric Apple Maps Navigation Route Ribbon */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+        <planeGeometry args={[0.42, 32]} />
+        <meshBasicMaterial color="#1892FF" />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]}>
-        <planeGeometry args={[0.76, 26]} />
-        <meshBasicMaterial color="#66B2FF" transparent opacity={0.32} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.042, 0]}>
+        <planeGeometry args={[1.05, 32]} />
+        <meshBasicMaterial color="#0A84FF" transparent opacity={0.34} />
       </mesh>
-      {/* Cross Boulevard */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
-        <planeGeometry args={[26, 0.56]} />
-        <meshStandardMaterial color="#F2F6FC" roughness={0.7} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, pulseZ]}>
+        <planeGeometry args={[0.52, 3.6]} />
+        <meshBasicMaterial color="#B8ECFF" transparent opacity={0.85} />
       </mesh>
 
-      {/* 3D Extruded Apple Maps Architectural Buildings */}
+      {/* Cross Boulevard with subtle champagne street glow */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <planeGeometry args={[32, 0.48]} />
+        <meshBasicMaterial color="#233254" transparent opacity={0.85} />
+      </mesh>
+
+      {/* 3D Extruded Dark-Glass Skyscrapers with Glowing Architectural Rooftop Trim */}
       {blocks.map((b, idx) => (
         <group key={idx} position={[b.x, 0, b.z]}>
           <mesh position={[0, b.h / 2, 0]}>
             <boxGeometry args={[b.w, b.h, b.d]} />
             <meshStandardMaterial
               color={b.color}
-              roughness={0.35}
-              metalness={0.14}
+              roughness={0.22}
+              metalness={0.68}
             />
           </mesh>
-          {/* Subtle rooftop architectural crown */}
+          {/* Glowing Architectural Crown & Neon Rim Strip on Hero Skyscrapers */}
           {b.hasCrown && (
-            <mesh position={[0, b.h + 0.16, 0]}>
-              <boxGeometry args={[b.w * 0.68, 0.32, b.d * 0.68]} />
-              <meshStandardMaterial color="#F6F8FB" roughness={0.25} metalness={0.2} />
-            </mesh>
+            <>
+              <mesh position={[0, b.h + 0.16, 0]}>
+                <boxGeometry args={[b.w * 0.7, 0.32, b.d * 0.7]} />
+                <meshStandardMaterial color="#1B294B" roughness={0.18} metalness={0.78} />
+              </mesh>
+              <mesh position={[0, b.h + 0.34, 0]}>
+                <boxGeometry args={[b.w * 0.72, 0.045, b.d * 0.72]} />
+                <meshBasicMaterial color={b.accentColor} transparent opacity={0.85} />
+              </mesh>
+            </>
           )}
         </group>
       ))}
 
-      {/* Glowing Apple Maps 3D Pulsing User Location Beacon */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.07, 1.5 - progress * 4.5]}>
+      {/* Glowing Apple Maps 3D Pulsing Sonar User Location Beacon */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 1.8 - progress * 5.8]}>
         <circleGeometry args={[0.42, 32]} />
-        <meshBasicMaterial color="#0A84FF" />
+        <meshBasicMaterial color="#6CE0FF" />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.065, 1.5 - progress * 4.5]}>
-        <circleGeometry args={[0.78 + Math.sin(progress * 20) * 0.14, 32]} />
-        <meshBasicMaterial color="#38A3FF" transparent opacity={0.35} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.075, 1.8 - progress * 5.8]}>
+        <circleGeometry args={[1.05 + Math.sin(progress * 26) * 0.24, 32]} />
+        <meshBasicMaterial color="#0A84FF" transparent opacity={0.42} />
       </mesh>
     </group>
   );
@@ -466,14 +481,15 @@ export const AppleMaps3DFlyover: React.FC<{ progress: number }> = ({ progress })
     <ThreeCanvas
       width={width}
       height={height}
-      camera={{ position: [0, 8.2, 11.4], fov: 40 }}
+      camera={{ position: [0, 7.6, 10.6], fov: 44 }}
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={["#D9E3F0"]} />
-      <fog attach="fog" args={["#DCE5F2", 11, 28]} />
-      <hemisphereLight args={["#FFFFFF", "#9EB4D0", 1.15]} />
-      <directionalLight position={[12, 18, 10]} intensity={1.35} color="#FFF7EA" />
-      <directionalLight position={[-10, 10, -8]} intensity={0.55} color="#B8D4FF" />
+      <color attach="background" args={["#060A16"]} />
+      <fog attach="fog" args={["#070B18", 10, 27]} />
+      <hemisphereLight args={["#5DA8FF", "#0E1324", 0.95]} />
+      <directionalLight position={[12, 18, 10]} intensity={2.1} color="#FFD7A6" />
+      <directionalLight position={[-12, 12, -8]} intensity={1.65} color="#48B8FF" />
+      <pointLight position={[0, 5, 2]} intensity={2.8} color="#289EFF" distance={18} />
       <AppleMapsCityMesh progress={progress} />
     </ThreeCanvas>
   );

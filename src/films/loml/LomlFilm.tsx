@@ -96,7 +96,7 @@ export const LomlFilm: React.FC<LomlConfig> = (config) => {
   const t = LOML_TIMELINE;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#DCE4F0" }}>
+    <AbsoluteFill style={{ backgroundColor: "#070912" }}>
       {/* Soundtrack with silky fade-in & fade-out for seamless 30s looping */}
       <Audio
         src={staticFile(config.audioSrc)}

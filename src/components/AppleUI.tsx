@@ -473,20 +473,20 @@ export const LiquidGlass: React.FC<{
       position: "relative",
       borderRadius: radius * S,
       background: dark
-        ? "linear-gradient(148deg, rgba(255,255,255,0.18) 0%, rgba(44,46,56,0.52) 45%, rgba(18,20,26,0.68) 100%)"
+        ? "linear-gradient(148deg, rgba(255,255,255,0.16) 0%, rgba(22,26,38,0.68) 46%, rgba(8,10,16,0.82) 100%)"
         : "linear-gradient(148deg, rgba(255,255,255,0.66) 0%, rgba(242,246,252,0.40) 48%, rgba(226,234,246,0.34) 100%)",
-      backdropFilter: `blur(${blur * S}px) saturate(215%)`,
-      WebkitBackdropFilter: `blur(${blur * S}px) saturate(215%)`,
+      backdropFilter: `blur(${blur * S}px) saturate(225%)`,
+      WebkitBackdropFilter: `blur(${blur * S}px) saturate(225%)`,
       border: `${Math.max(1, 1.5 * S)}px solid ${
         siriAura
-          ? "rgba(255, 226, 196, 0.62)"
+          ? "rgba(255, 222, 178, 0.72)"
           : dark
-          ? "rgba(255, 255, 255, 0.30)"
+          ? "rgba(255, 255, 255, 0.28)"
           : "rgba(255, 255, 255, 0.78)"
       }`,
       boxShadow: siriAura
-        ? `0 ${26 * S}px ${75 * S}px rgba(0, 0, 0, 0.36), 0 0 ${36 * S}px rgba(186, 148, 255, 0.32), 0 0 ${18 * S}px rgba(255, 196, 146, 0.28), inset 0 ${1.5 * S}px 0 rgba(255, 255, 255, 0.72)`
-        : `0 ${28 * S}px ${76 * S}px rgba(12, 18, 32, ${dark ? 0.44 : 0.18}), inset 0 ${1.5 * S}px ${1 * S}px rgba(255, 255, 255, ${dark ? 0.44 : 0.85}), inset 0 ${-1 * S}px 0 rgba(255, 255, 255, 0.22)`,
+        ? `0 ${28 * S}px ${82 * S}px rgba(0, 0, 0, 0.56), 0 0 ${46 * S}px rgba(164, 120, 255, 0.42), 0 0 ${24 * S}px rgba(72, 198, 255, 0.34), 0 0 ${20 * S}px rgba(255, 206, 134, 0.36), inset 0 ${1.5 * S}px 0 rgba(255, 255, 255, 0.76)`
+        : `0 ${28 * S}px ${76 * S}px rgba(4, 8, 18, ${dark ? 0.58 : 0.18}), inset 0 ${1.5 * S}px ${1 * S}px rgba(255, 255, 255, ${dark ? 0.48 : 0.85}), inset 0 ${-1 * S}px 0 rgba(255, 255, 255, 0.18)`,
       ...style,
     }}
   >
@@ -523,9 +523,9 @@ export const MacM5DynamicIsland: React.FC<{
         width: w * S,
         height: h * S,
         borderRadius: (36 + expand * 8) * S,
-        background: "linear-gradient(180deg, #0D0E12 0%, #050507 100%)",
-        border: `${1.4 * S}px solid rgba(255, 255, 255, 0.22)`,
-        boxShadow: `0 ${20 * S}px ${56 * S}px rgba(0,0,0,0.48), 0 0 ${26 * S}px rgba(164, 146, 255, ${0.18 + expand * 0.24}), inset 0 ${1 * S}px 0 rgba(255,255,255,0.28)`,
+        background: "linear-gradient(180deg, #101218 0%, #040508 100%)",
+        border: `${1.5 * S}px solid ${expand > 0.3 ? "rgba(255, 218, 174, 0.42)" : "rgba(255, 255, 255, 0.24)"}`,
+        boxShadow: `0 ${22 * S}px ${62 * S}px rgba(0,0,0,0.68), 0 0 ${(22 + expand * 38) * S}px rgba(154, 124, 255, ${(0.20 + expand * 0.36).toFixed(3)}), 0 0 ${(14 + expand * 26) * S}px rgba(70, 196, 255, ${(0.14 + expand * 0.28).toFixed(3)}), inset 0 ${1.2 * S}px 0 rgba(255,255,255,0.34)`,
         padding: `0 ${(20 + expand * 8) * S}px 0 ${(12 + expand * 6) * S}px`,
         display: "flex",
         alignItems: "center",
@@ -604,11 +604,12 @@ export const FramedMemoryCard: React.FC<{
   src: string;
   width: number;
   height: number;
-  variant?: "polaroid" | "liquidGlass";
+  variant?: "polaroid" | "liquidGlass" | "darkGlass";
   caption?: string;
   microTag?: string;
   imgPos?: string;
   imgFilter?: string;
+  siriAura?: boolean;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }> = ({
@@ -621,19 +622,23 @@ export const FramedMemoryCard: React.FC<{
   microTag,
   imgPos = "50% 20%",
   imgFilter = "contrast(1.04) saturate(0.98)",
+  siriAura = false,
   style,
   children,
 }) => {
-  if (variant === "liquidGlass") {
+  if (variant === "liquidGlass" || variant === "darkGlass") {
+    const isDark = variant === "darkGlass";
     return (
       <LiquidGlass
         S={S}
         radius={28}
         blur={42}
+        dark={isDark}
+        siriAura={siriAura}
         style={{
           width: width * S,
           height: height * S,
-          padding: 12 * S,
+          padding: 11 * S,
           display: "flex",
           flexDirection: "column",
           ...style,
@@ -645,7 +650,7 @@ export const FramedMemoryCard: React.FC<{
             borderRadius: 19 * S,
             overflow: "hidden",
             position: "relative",
-            background: "#16181E",
+            background: "#12141A",
           }}
         >
           <Img
@@ -671,11 +676,11 @@ export const FramedMemoryCard: React.FC<{
               fontFamily: FONTS.sfText,
               fontSize: 13 * S,
               fontWeight: 600,
-              color: "rgba(18, 22, 32, 0.72)",
+              color: isDark ? "rgba(255, 255, 255, 0.84)" : "rgba(18, 22, 32, 0.72)",
             }}
           >
             <span>{caption ?? ""}</span>
-            <span style={{ opacity: 0.45, fontSize: 11 * S, letterSpacing: 0.6 * S }}>
+            <span style={{ opacity: 0.52, fontSize: 11 * S, letterSpacing: 0.6 * S }}>
               {microTag ?? ""}
             </span>
           </div>

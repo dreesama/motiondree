@@ -28,12 +28,11 @@ interface Scene5Props {
 }
 
 /**
- * SCENE 5 (20.25s -> 25.00s): visionOS SPATIAL LIQUID GLASS RING + CHORUS SWELL
+ * SCENE 5 (20.25s -> 25.00s): HUGE CHORUS CLIMAX — HIGH-SPEED VISIONOS 3D SPATIAL RING + "LEGENDARY" PILL SHOCKWAVE
  * Exact vocal cues:
- * - 20.50s (f=15, HUGE CHORUS SWELL RMS 0.123 -> 0.278): "If you know it in one glimpse," enters!
- * - 21.00s (f=45): Yellow iOS Autofocus bracket locks onto the hero framed memory card!
- * - 23.25s -> 24.25s (f=180 -> 240, MAX PEAK 0.300): "it's legendary" erupts with champagne-gold prism bloom!
- * - Zero subject name text anywhere; 100% framed Liquid Glass portraits!
+ * - 20.50s (f=15, HUGE CHORUS SWELL): Exposure flash hit + "If you know it in one glimpse," slams in!
+ * - 21.00s (f=45) & 21.50s (f=75): Double-snap yellow iOS Camera AF lock onto hero dark-glass frame!
+ * - 23.25s -> 24.25s (f=180 -> 240, MAX PEAK 0.300): "it's legendary" detonates with blazing molten-gold pill highlight sweep + bass zoom kick!
  */
 export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
   config,
@@ -42,47 +41,53 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.55);
+  const drift = cameraDrift(frame, 0.85);
 
-  const coreDur = duration - LOML_MORPH; // 285f = 4.75s
+  const coreDur = duration - LOML_MORPH; // 285f
   const tMorphOut = coreDur - 24;
 
   const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
   const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
 
-  // Catches Scene 4's wide spatial pull-in -> glides smoothly -> isolates center card into Scene 6!
-  const entryP = easeRange(frame, [0, 28], [1, 0], CURVES.whipOut);
+  const entryP = easeRange(frame, [0, 26], [1, 0], CURVES.whipOut);
   const orbitP = easeRange(frame, [0, duration], [0, 1], CURVES.cinematicEase);
   const exitP = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
 
-  // Exact vocal timing
-  const leadIn = appleSpring(frame, fps, 14, "smooth");
-  const focusLock = appleSpring(frame, fps, 45, "snappy");
-  const legendaryBloom = easeRange(frame, [174, 224], [0, 1], CURVES.expoInOut);
+  const leadIn = appleSpring(frame, fps, 14, "snappy");
+  const focusLock1 = appleSpring(frame, fps, 42, "snappy");
+  const focusSnap2 = Math.exp(-Math.pow((frame - 74) / 7, 2)) * 0.16;
+  const legendaryBloom = easeRange(frame, [170, 218], [0, 1], CURVES.expoInOut);
 
-  const camScale = 0.92 + (1 - entryP) * 0.08 + legendaryBloom * 0.05 + exitP * 0.08;
-  const camRy = interpolate(orbitP, [0, 1], [-6, 6]);
-  const exitBlur = exitP * 6;
+  // Flashy chorus-drop & legendary-peak exposure hits + camera bass-kicks!
+  const dropFlash = Math.exp(-Math.pow((frame - 16) / 9, 2)) * 0.32;
+  const peakFlash = Math.exp(-Math.pow((frame - 184) / 10, 2)) * 0.36;
+  const bassKick =
+    Math.exp(-Math.pow((frame - 16) / 14, 2)) * 0.05 +
+    Math.exp(-Math.pow((frame - 184) / 16, 2)) * 0.065;
+
+  const camScale = 0.90 + (1 - entryP) * 0.10 + bassKick + legendaryBloom * 0.04 + exitP * 0.38;
+  const camRy = interpolate(orbitP, [0, 1], [-9, 9]);
+  const exitBlur = exitP * 9;
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#182136",
+        backgroundColor: "#070B1A",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
-      {/* Luminous Twilight-Sapphire & Champagne Apple Liquid Silk + Starlight Bokeh */}
+      {/* Electric Midnight-Sapphire-Rose-Gold Starlight Stage */}
       <StarlightWebGLStage
-        palette={["#182136", "#3E4F76", "#8B7D9E", "#FFE4BD"]}
-        emberTint="#FFE7BD"
+        palette={["#070B1A", "#223262", "#6A3E6A", "#FFD690"]}
+        emberTint="#FFDF9E"
         timeOffset={4.1}
       />
 
-      {/* Radiant Champagne Chorus Bloom on "it's legendary" (23.25s -> 24.25s peak!) */}
+      {/* Radiant Chorus Climax Exposure & Golden Bloom */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 226, 174, ${(0.08 + legendaryBloom * 0.28).toFixed(3)}) 0%, transparent 72%)`,
+          background: `radial-gradient(ellipse 72% 62% at 50% 48%, rgba(255, 212, 136, ${(0.10 + legendaryBloom * 0.32 + dropFlash + peakFlash).toFixed(3)}) 0%, transparent 72%)`,
           pointerEvents: "none",
         }}
       />
@@ -94,20 +99,20 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
               x: drift.x,
               y: drift.y,
               ry: camRy,
-              rz: drift.rz * 0.35,
+              rz: drift.rz * 0.45,
               scale: camScale,
-              perspective: 1850,
+              perspective: 1650,
             },
             S
           ),
           filter: exitBlur > 0.2 ? `blur(${exitBlur * S}px)` : undefined,
         }}
       >
-        {/* Subtle visionOS Spatial Indicator Pill (generous breathing room below expanded M5 Dynamic Island!) */}
+        {/* visionOS Spatial Pill with generous breathing room under expanded M5 Island */}
         <div
           style={{
             position: "absolute",
-            top: 148 * S,
+            top: 146 * S,
             left: "50%",
             transform: "translateX(-50%)",
             opacity: (1 - entryP * 0.6) * (1 - exitP),
@@ -118,6 +123,7 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
             radius={999}
             blur={32}
             dark
+            siriAura={legendaryBloom > 0.25}
             style={{
               padding: `${8 * S}px ${22 * S}px`,
               display: "flex",
@@ -126,16 +132,16 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
               fontFamily: FONTS.sfText,
               fontSize: 13.5 * S,
               fontWeight: 600,
-              color: "rgba(255,255,255,0.88)",
+              color: "rgba(255,255,255,0.92)",
               letterSpacing: 0.6 * S,
             }}
           >
-            <div style={{ width: 8 * S, height: 8 * S, borderRadius: "50%", background: "#FFE4B5", boxShadow: `0 0 ${10 * S}px #FFE4B5` }} />
+            <div style={{ width: 8 * S, height: 8 * S, borderRadius: "50%", background: "#FFD688", boxShadow: `0 0 ${12 * S}px #FFD688` }} />
             <span>Spatial Memories • 05</span>
           </LiquidGlass>
         </div>
 
-        {/* 5-CARD CURVED 3D VISIONOS LIQUID GLASS ORBITAL RING */}
+        {/* 5-CARD CURVED 3D VISIONOS DARK LIQUID GLASS ORBITAL TUNNEL */}
         <div
           style={{
             position: "absolute",
@@ -144,26 +150,25 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
             alignItems: "center",
             justifyContent: "center",
             marginTop: 8 * S,
-            perspective: `${1750 * S}px`,
+            perspective: `${1600 * S}px`,
           }}
         >
           {config.photos.spatialRing.map((src, i) => {
-            const offset = i - 2; // -2, -1, 0, +1, +2
+            const offset = i - 2; // -2..+2
             const isCenter = offset === 0;
-            const angleDrift = interpolate(orbitP, [0, 1], [-0.18, 0.18]);
+            const angleDrift = interpolate(orbitP, [0, 1], [-0.34, 0.34]);
             const eff = offset + angleDrift;
 
-            // On exit morph, outer 4 cards drift outward & fade while center card glides gracefully forward!
-            const outerPush = isCenter ? 0 : Math.sign(offset) * exitP * 260;
+            const outerPush = isCenter ? 0 : Math.sign(offset) * exitP * 320;
             const cardX = eff * 315 + outerPush;
-            const cardZ = -Math.abs(eff) * 185 + (isCenter ? legendaryBloom * 38 : 0);
-            const cardRotY = -eff * 22;
+            const cardZ = -Math.abs(eff) * 205 + (isCenter ? legendaryBloom * 55 : 0);
+            const cardRotY = -eff * 25;
             const cardScale = isCenter
-              ? 1.0 + legendaryBloom * 0.045
-              : Math.max(0.72, 0.92 - Math.abs(eff) * 0.1);
+              ? 1.0 + legendaryBloom * 0.06
+              : Math.max(0.70, 0.92 - Math.abs(eff) * 0.11);
             const cardOpacity = isCenter
               ? 1
-              : Math.max(0, (1 - Math.abs(eff) * 0.18) * (1 - exitP * 1.15));
+              : Math.max(0, (1 - Math.abs(eff) * 0.16) * (1 - exitP * 1.25));
 
             return (
               <div
@@ -172,7 +177,7 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
                   position: "absolute",
                   zIndex: isCenter ? 5 : 4 - Math.abs(offset),
                   opacity: cardOpacity,
-                  transform: `translate3d(${cardX * S}px, ${(Math.abs(eff) * 16) * S}px, ${cardZ * S}px) rotateY(${cardRotY}deg) scale(${cardScale})`,
+                  transform: `translate3d(${cardX * S}px, ${(Math.abs(eff) * 18) * S}px, ${cardZ * S}px) rotateY(${cardRotY}deg) scale(${cardScale})`,
                 }}
               >
                 <FramedMemoryCard
@@ -180,11 +185,11 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
                   src={src}
                   width={isCenter ? 395 : 340}
                   height={isCenter ? 510 : 445}
-                  variant="liquidGlass"
+                  variant="darkGlass"
+                  siriAura={isCenter && legendaryBloom > 0.2}
                   caption={isCenter ? "One Glimpse · Spatial" : `Frame · 0${i + 1}`}
                   microTag={isCenter ? "AE/AF LOCK" : "HDR"}
                 >
-                  {/* Yellow iOS Autofocus Bracket locks onto the center framed card at 21.00s! */}
                   {isCenter && (
                     <div
                       style={{
@@ -196,9 +201,9 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
                     >
                       <IosFocusBracket
                         S={S}
-                        size={175}
-                        opacity={focusLock * (1 - exitP) * (1 - legendaryBloom * 0.45)}
-                        scale={1.25 - focusLock * 0.25}
+                        size={180}
+                        opacity={focusLock1 * (1 - exitP) * (1 - legendaryBloom * 0.4)}
+                        scale={1.25 - focusLock1 * 0.25 + focusSnap2}
                       />
                     </div>
                   )}
@@ -208,13 +213,13 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
           })}
         </div>
 
-        {/* BOTTOM FLOATING VISIONOS LIQUID GLASS LYRIC DOCK ("If you know it in one glimpse, / it's legendary") */}
+        {/* BOTTOM DARK PRISM VISIONOS DOCK WITH BLAZING MOLTEN-GOLD "it's legendary" PILL SWEEP! */}
         <div
           style={{
             position: "absolute",
             left: "50%",
-            bottom: 52 * S,
-            transform: `translateX(-50%) translateY(${(1 - leadIn) * 48 * S + exitP * 55 * S}px)`,
+            bottom: 48 * S,
+            transform: `translateX(-50%) translateY(${(1 - leadIn) * 58 * S + exitP * 75 * S}px)`,
             opacity: leadIn * (1 - exitP * 0.9),
           }}
         >
@@ -223,46 +228,61 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
             radius={34}
             blur={52}
             dark
-            siriAura={legendaryBloom > 0.2}
+            siriAura={legendaryBloom > 0.15}
             style={{
-              padding: `${24 * S}px ${48 * S}px`,
-              minWidth: 890 * S,
+              padding: `${22 * S}px ${44 * S}px`,
+              minWidth: 940 * S,
               display: "flex",
-              flexDirection: "column",
+              flexDirection: "row",
               alignItems: "center",
-              gap: 6 * S,
-              textAlign: "center",
+              justifyContent: "center",
+              gap: 20 * S,
             }}
           >
             <div
               style={{
                 fontFamily: FONTS.sfDisplay,
                 fontSize: 34 * S,
-                fontWeight: 600,
-                color: "rgba(255, 250, 245, 0.88)",
+                fontWeight: 700,
+                color: "rgba(255, 250, 245, 0.92)",
                 letterSpacing: -0.7 * S,
+                whiteSpace: "nowrap",
               }}
             >
               {config.lyrics.s5Lead}
             </div>
+
+            {/* Blazing Molten-Gold Highlight Pill Sweep (like v1's "engulfed in fire" showstopper!) */}
             <div
               style={{
-                fontFamily: FONTS.editorialSerif,
-                fontStyle: "italic",
-                fontSize: 74 * S,
-                fontWeight: 600,
-                lineHeight: 0.98,
-                letterSpacing: -1.8 * S,
-                color: legendaryBloom > 0.2 ? "#FFE6B3" : "rgba(255, 255, 255, 0.52)",
-                textShadow: `0 0 ${(12 + legendaryBloom * 48) * S}px rgba(255, 218, 146, ${(0.18 + legendaryBloom * 0.72).toFixed(3)})`,
-                transform: `scale(${0.94 + legendaryBloom * 0.08})`,
-                opacity: interpolate(legendaryBloom, [0, 0.22, 1], [0.25, 1, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
+                position: "relative",
+                padding: `${8 * S}px ${24 * S}px`,
+                borderRadius: 18 * S,
+                background:
+                  legendaryBloom > 0.15
+                    ? `linear-gradient(135deg, rgba(255, 210, 122, ${(0.22 + legendaryBloom * 0.78).toFixed(3)}) 0%, rgba(236, 134, 62, ${(0.22 + legendaryBloom * 0.78).toFixed(3)}) 100%)`
+                    : "rgba(255,255,255,0.06)",
+                boxShadow:
+                  legendaryBloom > 0.15
+                    ? `0 0 ${(22 + legendaryBloom * 42) * S}px rgba(255, 184, 92, ${(0.35 + legendaryBloom * 0.55).toFixed(3)})`
+                    : undefined,
+                transform: `scale(${0.92 + legendaryBloom * 0.10})`,
               }}
             >
-              {config.lyrics.s5Highlight}
+              <span
+                style={{
+                  fontFamily: FONTS.editorialSerif,
+                  fontStyle: "italic",
+                  fontSize: 54 * S,
+                  fontWeight: 700,
+                  lineHeight: 1.0,
+                  letterSpacing: -1.2 * S,
+                  color: legendaryBloom > 0.25 ? "#140D06" : "rgba(255, 255, 255, 0.45)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {config.lyrics.s5Highlight}
+              </span>
             </div>
           </LiquidGlass>
         </div>
