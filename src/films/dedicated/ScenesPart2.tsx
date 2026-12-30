@@ -1,57 +1,44 @@
 import React from "react";
 import {
-  AbsoluteFill,
-  Easing,
   Img,
-  interpolate,
   interpolateColors,
   staticFile,
-  useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
-import { DEDICATED_XOVER, DedicatedConfig } from "./config";
-import {
-  appleSpring,
-  cameraDrift,
-  cameraTransform,
-  CURVES,
-  easeRange,
-  FONTS,
-} from "../../lib/motion";
-import {
-  AppleMoodBackdrop,
-  getSquareScale,
-  IosGlassBox,
-  LyricSpan,
-} from "./SharedUI";
+import { DedicatedConfig, WORLD_POSITIONS } from "./config";
+import { CURVES, easeRange, FONTS } from "../../lib/motion";
+import { IosCircleBtn, IosGlassBox, LyricSpan } from "./SharedUI";
+import { WorldTileProps } from "./ScenesPart1";
 
-interface SceneProps {
-  config: DedicatedConfig;
-  duration: number;
-}
-
-const SLIDE_EASE = Easing.inOut(Easing.cubic);
+const WorldTile: React.FC<{
+  worldX: number;
+  worldY: number;
+  S: number;
+  children: React.ReactNode;
+}> = ({ worldX, worldY, S, children }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: (worldX - 540) * S,
+      top: (worldY - 540) * S,
+      width: 1080 * S,
+      height: 1080 * S,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "space-between",
+      boxSizing: "border-box",
+    }}
+  >
+    {children}
+  </div>
+);
 
 /**
- * SCENE 6 (10.25s -> 12.25s): iOS CALENDAR SCHEDULE ("to my busy / schedule")
- * Week strip S 20..F 25 (red 22 circle!) + hourly timeline with frosted event cards zooming in!
- * Camouflaged Watermark #2: subtle "dreemotion" in the 11:00 dimmed schedule slot!
+ * SCENE 6 (10.45s -> 12.10s): iOS CALENDAR SCHEDULE — World (2440, 3660)
+ * Week strip S 20..F 25 (glowing ruby circle on 22) + stacked translucent tinted schedule bars
+ * (to my busy, schedule, Soundcheck, Rehearsal, plus subtle camouflaged dreemotion)!
  */
-export const Scene6Calendar: React.FC<SceneProps> = ({ config, duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-  const S = getSquareScale(width, height);
-  const drift = cameraDrift(frame, 0.35);
-
-  const coreDur = duration - DEDICATED_XOVER; // 120f
-  const enterP = easeRange(frame, [0, DEDICATED_XOVER], [0, 1], SLIDE_EASE);
-  const exitP = easeRange(frame, [coreDur, duration], [0, 1], SLIDE_EASE);
-
-  const zoomP = easeRange(frame, [10, coreDur - 8], [0, 1], CURVES.cinematicEase);
-  const camX = (1 - enterP) * 260 - exitP * 260;
-  const camScale = 0.96 + zoomP * 0.08;
-  const camY = -zoomP * 14;
-
+export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) => {
   const days = [
     { d: "S", n: "20", active: false },
     { d: "M", n: "21", active: false },
@@ -61,60 +48,118 @@ export const Scene6Calendar: React.FC<SceneProps> = ({ config, duration }) => {
     { d: "F", n: "25", active: false },
   ];
 
-  return (
-    <AbsoluteFill style={{ opacity: enterP * (1 - exitP), overflow: "hidden" }}>
-      <AppleMoodBackdrop
-        S={S}
-        topColor="#7A324F"
-        midColor="#532037"
-        bottomColor="#280E1B"
-        beamColor="rgba(255, 210, 226, 0.10)"
-        beamShift={5.2}
-      />
+  const rows = [
+    {
+      time: "8:00",
+      tint: "rgba(255, 196, 206, 0.22)",
+      border: 0.30,
+      hero: true,
+      content: (
+        <>
+          <LyricSpan frame={frame} startFrame={634} duration={11} S={S}>to my</LyricSpan>{" "}
+          <LyricSpan frame={frame} startFrame={656} duration={12} S={S}>busy</LyricSpan>
+        </>
+      ),
+    },
+    {
+      time: "9:00",
+      tint: "rgba(240, 178, 196, 0.18)",
+      border: 0.26,
+      hero: true,
+      content: (
+        <LyricSpan frame={frame} startFrame={684} duration={14} S={S}>schedule</LyricSpan>
+      ),
+    },
+    {
+      time: "10:00",
+      tint: "rgba(180, 128, 192, 0.16)",
+      border: 0.18,
+      hero: false,
+      label: "Soundcheck",
+    },
+    {
+      time: "11:00",
+      tint: "rgba(138, 114, 178, 0.14)",
+      border: 0.16,
+      hero: false,
+      label: "Rehearsal",
+    },
+    {
+      time: "12:00",
+      tint: "rgba(255, 255, 255, 0.06)",
+      border: 0.10,
+      hero: false,
+      label: config.camouflagedTag,
+    },
+  ];
 
-      <AbsoluteFill
+  return (
+    <WorldTile worldX={WORLD_POSITIONS.s6.x} worldY={WORLD_POSITIONS.s6.y} S={S}>
+      <div
         style={{
-          transform: cameraTransform(
-            { x: camX + drift.x, y: camY + drift.y, scale: camScale, perspective: 1600 },
-            S
-          ),
+          width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: `${114 * S}px ${54 * S}px ${54 * S}px`,
+          padding: `${52 * S}px ${52 * S}px ${52 * S}px`,
+          boxSizing: "border-box",
         }}
       >
-        {/* Top Calendar Header */}
-        <div style={{ textAlign: "center", fontFamily: FONTS.sfText, fontSize: 22 * S, fontWeight: 600, color: "rgba(255,255,255,0.78)" }}>
-          Calendar
+        {/* Top Bar (< Calendar) */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <IosCircleBtn S={S} size={42}>
+            <span style={{ fontSize: 24 * S, marginTop: -2 * S }}>‹</span>
+          </IosCircleBtn>
+          <span style={{ fontFamily: FONTS.sfText, fontSize: 23 * S, fontWeight: 600, color: "rgba(255,255,255,0.86)" }}>
+            Calendar
+          </span>
+          <div style={{ width: 42 * S }} />
         </div>
 
-        {/* Week Strip S 20 -> F 25 (with iconic iOS red circle on 22!) */}
+        {/* Week Strip S 20 -> F 25 (glowing crimson 22 badge) */}
         <div
           style={{
             display: "flex",
             flexDirection: "row",
             justifyContent: "space-between",
-            marginTop: 28 * S,
-            paddingBottom: 26 * S,
-            borderBottom: `${1 * S}px solid rgba(255,255,255,0.14)`,
+            marginTop: 26 * S,
+            paddingBottom: 24 * S,
+            borderBottom: `${1.2 * S}px solid rgba(255, 255, 255, 0.16)`,
           }}
         >
           {days.map((day) => (
-            <div key={day.n} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 * S, width: 110 * S }}>
-              <span style={{ fontFamily: FONTS.sfText, fontSize: 18 * S, fontWeight: 600, color: "rgba(255,255,255,0.52)" }}>
+            <div
+              key={day.n}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 10 * S,
+                width: 112 * S,
+              }}
+            >
+              <span style={{ fontFamily: FONTS.sfText, fontSize: 19 * S, fontWeight: 600, color: "rgba(255,255,255,0.58)" }}>
                 {day.d}
               </span>
               <div
                 style={{
-                  width: 56 * S,
-                  height: 56 * S,
+                  width: 60 * S,
+                  height: 60 * S,
                   borderRadius: "50%",
                   background: day.active ? "#FF375F" : "transparent",
+                  boxShadow: day.active ? `0 0 ${26 * S}px rgba(255, 55, 95, 0.65)` : "none",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontFamily: FONTS.sfDisplay,
-                  fontSize: 28 * S,
+                  fontSize: 30 * S,
                   fontWeight: 700,
                   color: "#FFFFFF",
                 }}
@@ -125,242 +170,317 @@ export const Scene6Calendar: React.FC<SceneProps> = ({ config, duration }) => {
           ))}
         </div>
 
-        {/* Hourly Schedule Grid */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-evenly", marginTop: 20 * S }}>
-          {[
-            { time: "8:00", text: "to my busy", start: 12, hero: true, accent: "#FF6B8A" },
-            { time: "9:00", text: "schedule", start: 52, hero: true, accent: "#FF9F7A" },
-            { time: "10:00", text: "Soundcheck", start: 999, hero: false, accent: "rgba(255,255,255,0.3)" },
-            { time: "11:00", text: config.camouflagedTag, start: 999, hero: false, accent: "rgba(255,255,255,0.22)" },
-          ].map((ev) => (
-            <div key={ev.time} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 24 * S }}>
-              <span style={{ width: 78 * S, fontFamily: FONTS.sfText, fontSize: 20 * S, fontWeight: 500, color: "rgba(255,255,255,0.48)", textAlign: "right" }}>
+        {/* Stacked Schedule Rows */}
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-evenly",
+            marginTop: 18 * S,
+            gap: 14 * S,
+          }}
+        >
+          {rows.map((ev) => (
+            <div
+              key={ev.time}
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 20 * S,
+              }}
+            >
+              <span
+                style={{
+                  width: 72 * S,
+                  fontFamily: FONTS.sfText,
+                  fontSize: 20 * S,
+                  fontWeight: 500,
+                  color: "rgba(255, 255, 255, 0.52)",
+                  textAlign: "right",
+                  flexShrink: 0,
+                }}
+              >
                 {ev.time}
               </span>
               <IosGlassBox
                 S={S}
-                radius={22}
-                tint={ev.hero ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 255, 255, 0.06)"}
-                borderAlpha={ev.hero ? 0.28 : 0.12}
+                radius={20}
+                tint={ev.tint}
+                borderAlpha={ev.border}
                 style={{
                   flex: 1,
-                  padding: `${ev.hero ? 24 * S : 18 * S}px ${28 * S}px`,
+                  padding: `${ev.hero ? 22 * S : 16 * S}px ${26 * S}px`,
                   display: "flex",
+                  flexDirection: "row",
                   alignItems: "center",
                   gap: 20 * S,
                 }}
               >
-                <div style={{ width: 6 * S, height: (ev.hero ? 58 : 34) * S, borderRadius: 4 * S, background: ev.accent }} />
+                <div
+                  style={{
+                    width: 5 * S,
+                    height: (ev.hero ? 64 : 36) * S,
+                    borderRadius: 4 * S,
+                    background: ev.hero ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.42)",
+                  }}
+                />
                 {ev.hero ? (
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 64 * S, fontWeight: 700, letterSpacing: -1.6 * S, lineHeight: 1.05 }}>
-                    <LyricSpan frame={frame} startFrame={ev.start} duration={16}>{ev.text}</LyricSpan>
+                  <div
+                    style={{
+                      fontFamily: FONTS.sfDisplay,
+                      fontSize: 66 * S,
+                      fontWeight: 700,
+                      letterSpacing: -1.6 * S,
+                      lineHeight: 1.05,
+                    }}
+                  >
+                    {ev.content}
                   </div>
                 ) : (
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 32 * S, fontWeight: 600, color: "rgba(255,255,255,0.42)" }}>
-                    {ev.text}
+                  <div
+                    style={{
+                      fontFamily: FONTS.sfDisplay,
+                      fontSize: 34 * S,
+                      fontWeight: 500,
+                      color: ev.time === "12:00" ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.62)",
+                    }}
+                  >
+                    {ev.label}
                   </div>
                 )}
               </IosGlassBox>
             </div>
           ))}
         </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      </div>
+    </WorldTile>
   );
 };
 
 /**
- * SCENE 7 (12.25s -> 14.40s): iOS APPLE NOTES ("And I know that it's not fair")
- * Warm mocha glass + animated Apple Pencil warm yellow hand-drawn underline sweeping smoothly under "fair"!
+ * SCENE 7 (12.45s -> 14.35s): iOS APPLE NOTES — World (3660, 3660)
+ * Rounded warm frosted glass Note sheet + "< Notes" / "Today at 11:48 PM" +
+ * left-aligned lyrics ("And I know / that it's not fair") with glowing warm yellow
+ * Apple Pencil hand-drawn underline sweeping smoothly under "fair" as camera zooms right onto it!
  */
-export const Scene7NotesUnderline: React.FC<SceneProps> = ({ duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-  const S = getSquareScale(width, height);
-  const drift = cameraDrift(frame, 0.35);
-
-  const coreDur = duration - DEDICATED_XOVER; // 129f
-  const enterP = easeRange(frame, [0, DEDICATED_XOVER], [0, 1], SLIDE_EASE);
-  const exitP = easeRange(frame, [coreDur, duration], [0, 1], SLIDE_EASE);
-
-  const zoomP = easeRange(frame, [0, coreDur], [0, 1], CURVES.cinematicEase);
-  const underlineP = easeRange(frame, [82, 114], [0, 1], CURVES.expoInOut);
-
-  const camX = (1 - enterP) * 260;
-  const camY = -exitP * 260;
-  const camScale = 0.98 + zoomP * 0.06;
+export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
+  const underlineP = easeRange(frame, [826, 850], [0, 1], CURVES.expoInOut);
 
   return (
-    <AbsoluteFill style={{ opacity: enterP * (1 - exitP), overflow: "hidden" }}>
-      <AppleMoodBackdrop
-        S={S}
-        topColor="#7A655A"
-        midColor="#54443E"
-        bottomColor="#29201E"
-        beamColor="rgba(255, 240, 214, 0.11)"
-        beamShift={6.1}
-      />
-
-      <AbsoluteFill
+    <WorldTile worldX={WORLD_POSITIONS.s7.x} worldY={WORLD_POSITIONS.s7.y} S={S}>
+      <div
         style={{
-          transform: cameraTransform(
-            { x: camX + drift.x, y: camY + drift.y, scale: camScale, perspective: 1600 },
-            S
-          ),
+          width: "100%",
+          height: "100%",
+          padding: `${46 * S}px`,
+          boxSizing: "border-box",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: `${112 * S}px ${62 * S}px ${68 * S}px`,
         }}
       >
-        {/* Top Notes Header */}
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontFamily: FONTS.sfText, fontSize: 24 * S, fontWeight: 600, color: "#FFD60A" }}>
-            ‹ Notes
-          </span>
-          <span style={{ fontFamily: FONTS.sfText, fontSize: 19 * S, fontWeight: 500, color: "rgba(255,255,255,0.58)" }}>
-            Today at 11:48 PM
-          </span>
-          <span style={{ width: 64 * S }} />
-        </div>
-
-        {/* Center Typography + Animated Yellow Apple Pencil Hand-Drawn Underline under "fair"! */}
-        <div
+        <IosGlassBox
+          S={S}
+          radius={46}
+          tint="rgba(255, 240, 220, 0.09)"
+          borderAlpha={0.24}
           style={{
-            fontFamily: FONTS.sfDisplay,
-            fontSize: 80 * S,
-            fontWeight: 700,
-            lineHeight: 1.24,
-            letterSpacing: -2.0 * S,
-            paddingLeft: 18 * S,
-          }}
-        >
-          <div>
-            <LyricSpan frame={frame} startFrame={14} duration={14}>And I know</LyricSpan>
-          </div>
-          <div>
-            <LyricSpan frame={frame} startFrame={46} duration={14}>that it&apos;s not</LyricSpan>{" "}
-            <span style={{ position: "relative", display: "inline-block" }}>
-              <LyricSpan frame={frame} startFrame={78} duration={14}>fair</LyricSpan>
-              {/* Hand-drawn Apple Pencil warm yellow curve under "fair" */}
-              <svg
-                width={158 * S}
-                height={26 * S}
-                viewBox="0 0 158 26"
-                style={{ position: "absolute", left: -6 * S, bottom: -10 * S, overflow: "visible" }}
-              >
-                <path
-                  d="M 4 16 Q 78 6, 152 13"
-                  fill="none"
-                  stroke="#FFD60A"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  strokeDasharray="165"
-                  strokeDashoffset={165 * (1 - underlineP)}
-                />
-              </svg>
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom Authentic iOS Notes Toolbar */}
-        <div
-          style={{
+            width: "100%",
+            height: "100%",
+            padding: `${48 * S}px ${56 * S}px ${48 * S}px`,
+            boxSizing: "border-box",
             display: "flex",
-            flexDirection: "row",
+            flexDirection: "column",
             justifyContent: "space-between",
-            padding: `0 ${18 * S}px`,
-            color: "#FFD60A",
-            opacity: 0.85,
           }}
         >
-          <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
-            <circle cx="4" cy="6" r="1" fill="currentColor" /><circle cx="4" cy="12" r="1" fill="currentColor" /><circle cx="4" cy="18" r="1" fill="currentColor" />
-          </svg>
-          <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-            <circle cx="12" cy="13" r="4" />
-          </svg>
-          <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-          </svg>
-          <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-            <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-          </svg>
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+          {/* Top Notes Header */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 * S }}>
+            <div style={{ fontFamily: FONTS.sfText, fontSize: 26 * S, fontWeight: 600, color: "#FFD60A" }}>
+              ‹ Notes
+            </div>
+            <div
+              style={{
+                textAlign: "center",
+                fontFamily: FONTS.sfText,
+                fontSize: 21 * S,
+                fontWeight: 500,
+                color: "rgba(255, 255, 255, 0.56)",
+              }}
+            >
+              Today at 11:48 PM
+            </div>
+          </div>
+
+          {/* Center Editorial Lyrics + Hand-Drawn Glowing Yellow Underline under "fair" */}
+          <div
+            style={{
+              fontFamily: FONTS.sfDisplay,
+              fontSize: 82 * S,
+              fontWeight: 700,
+              lineHeight: 1.26,
+              letterSpacing: -2.0 * S,
+              paddingLeft: 10 * S,
+            }}
+          >
+            <div>
+              <LyricSpan frame={frame} startFrame={754} duration={10} S={S}>And</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={766} duration={10} S={S}>I</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={778} duration={11} S={S}>know</LyricSpan>
+            </div>
+            <div>
+              <LyricSpan frame={frame} startFrame={796} duration={10} S={S}>that</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={808} duration={10} S={S}>it&apos;s</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={820} duration={10} S={S}>not</LyricSpan>{" "}
+              <span style={{ position: "relative", display: "inline-block" }}>
+                <LyricSpan frame={frame} startFrame={834} duration={12} S={S}>fair</LyricSpan>
+                <svg
+                  width={168 * S}
+                  height={30 * S}
+                  viewBox="0 0 168 30"
+                  style={{
+                    position: "absolute",
+                    left: -6 * S,
+                    bottom: -12 * S,
+                    overflow: "visible",
+                    filter: `drop-shadow(0 0 ${10 * S}px rgba(255, 214, 10, 0.65))`,
+                  }}
+                >
+                  <path
+                    d="M 4 19 Q 84 8, 162 15"
+                    fill="none"
+                    stroke="#FFD60A"
+                    strokeWidth="7.5"
+                    strokeLinecap="round"
+                    strokeDasharray="175"
+                    strokeDashoffset={175 * (1 - underlineP)}
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Authentic 4-Icon Amber Notes Toolbar */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              padding: `0 ${28 * S}px`,
+              color: "#FFD60A",
+              opacity: 0.88,
+            }}
+          >
+            <svg width={34 * S} height={34 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <circle cx="4" cy="6" r="1" fill="currentColor" />
+              <circle cx="4" cy="12" r="1" fill="currentColor" />
+              <circle cx="4" cy="18" r="1" fill="currentColor" />
+            </svg>
+            <svg width={34 * S} height={34 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <svg width={34 * S} height={34 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+            <svg width={34 * S} height={34 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </div>
+        </IosGlassBox>
+      </div>
+    </WorldTile>
   );
 };
 
 /**
- * SCENE 8 (14.40s -> 16.80s): iOS AUDIO MESSAGE ("That don't mean / that I don't care")
- * Tall live waveform scrubber + frosted message bubble + bottom Play bar + blue Send ↑ button!
+ * SCENE 8 (14.70s -> 16.65s): iOS AUDIO MESSAGE — World (3660, 4880)
+ * Crystalline 64-bar blue-white waveform + translucent frosted message bubble
+ * ("That don't mean / that I don't care") + bottom Play circle + scrubber + glowing blue ↑ Send!
  */
-export const Scene8AudioMessage: React.FC<SceneProps> = ({ duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
-  const S = getSquareScale(width, height);
-  const drift = cameraDrift(frame, 0.35);
+export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
+  const playP = easeRange(frame, [884, 995], [0.12, 0.90], CURVES.cinematicEase);
+  const sendGlow = easeRange(frame, [956, 984], [0, 1], CURVES.appleGlide);
 
-  const coreDur = duration - DEDICATED_XOVER; // 144f
-  const enterP = easeRange(frame, [0, DEDICATED_XOVER], [0, 1], SLIDE_EASE);
-  const exitP = easeRange(frame, [coreDur, duration], [0, 1], SLIDE_EASE);
-
-  const playP = easeRange(frame, [10, coreDur - 10], [0.1, 0.88], CURVES.cinematicEase);
-  const sendIn = appleSpring(frame, fps, 82, "smooth");
-
-  const camY = (1 - enterP) * 260;
-  const camX = -exitP * 260;
-  const camScale = 0.98 + easeRange(frame, [0, coreDur], [0, 0.06], CURVES.cinematicEase);
-
-  const bars = Array.from({ length: 42 }, (_, i) => {
-    const h = 0.2 + 0.8 * Math.abs(Math.sin(i * 0.48 + frame * 0.12) * Math.cos(i * 0.23));
-    const lit = i / 42 <= playP;
-    return { h, lit };
+  const barCount = 64;
+  const bars = Array.from({ length: barCount }, (_, i) => {
+    const u = i / barCount;
+    const env = Math.sin(u * Math.PI);
+    const h =
+      0.16 +
+      0.84 *
+        Math.abs(Math.sin(i * 0.56 + frame * 0.12) * Math.cos(i * 0.25 - frame * 0.05));
+    const lit = u <= playP;
+    return { h: Math.max(0.08, h * (0.28 + 0.72 * env)), lit };
   });
 
   return (
-    <AbsoluteFill style={{ opacity: enterP * (1 - exitP), overflow: "hidden" }}>
-      <AppleMoodBackdrop
-        S={S}
-        topColor="#32568A"
-        midColor="#203963"
-        bottomColor="#101E38"
-        beamColor="rgba(182, 214, 255, 0.11)"
-        beamShift={7.2}
-      />
-
-      <AbsoluteFill
+    <WorldTile worldX={WORLD_POSITIONS.s8.x} worldY={WORLD_POSITIONS.s8.y} S={S}>
+      <div
         style={{
-          transform: cameraTransform(
-            { x: camX + drift.x, y: camY + drift.y, scale: camScale, perspective: 1600 },
-            S
-          ),
+          width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${112 * S}px ${52 * S}px ${66 * S}px`,
+          padding: `${52 * S}px ${52 * S}px ${66 * S}px`,
+          boxSizing: "border-box",
         }}
       >
-        {/* Top Audio Message Header + Tall Scrubbing Waveform */}
-        <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 22 * S }}>
-          <div style={{ fontFamily: FONTS.sfText, fontSize: 22 * S, fontWeight: 500, color: "rgba(255,255,255,0.74)" }}>
-            Audio Message
+        {/* Top Bar (< Audio Message) + Tall Live Crystalline Waveform */}
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 24 * S,
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <IosCircleBtn S={S} size={42}>
+              <span style={{ fontSize: 24 * S, marginTop: -2 * S }}>‹</span>
+            </IosCircleBtn>
+            <span style={{ fontFamily: FONTS.sfText, fontSize: 23 * S, fontWeight: 600, color: "rgba(255,255,255,0.84)" }}>
+              Audio Message
+            </span>
+            <div style={{ width: 42 * S }} />
           </div>
-          <div style={{ width: "100%", height: 150 * S, display: "flex", flexDirection: "row", alignItems: "center", gap: 7 * S }}>
+
+          <div
+            style={{
+              width: "100%",
+              height: 165 * S,
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 5 * S,
+            }}
+          >
             {bars.map((b, i) => (
               <div
                 key={i}
                 style={{
                   flex: 1,
-                  height: `${Math.round(16 + b.h * 130) * S}px`,
+                  height: `${Math.round(14 + b.h * 145) * S}px`,
                   borderRadius: 99 * S,
-                  background: b.lit ? "#FFFFFF" : "rgba(186, 216, 255, 0.34)",
+                  background: b.lit ? "#D8EEFF" : "rgba(166, 206, 255, 0.34)",
+                  boxShadow: b.lit ? `0 0 ${8 * S}px rgba(140, 210, 255, 0.45)` : "none",
                 }}
               />
             ))}
@@ -370,140 +490,159 @@ export const Scene8AudioMessage: React.FC<SceneProps> = ({ duration }) => {
         {/* Center Frosted Audio Message Lyric Card */}
         <IosGlassBox
           S={S}
-          radius={36}
-          tint="rgba(255, 255, 255, 0.12)"
-          borderAlpha={0.26}
+          radius={40}
+          tint="rgba(255, 255, 255, 0.11)"
+          borderAlpha={0.28}
           style={{
             width: "100%",
-            padding: `${44 * S}px ${42 * S}px`,
+            padding: `${48 * S}px ${40 * S}px`,
             textAlign: "center",
             fontFamily: FONTS.sfDisplay,
             fontSize: 70 * S,
             fontWeight: 700,
-            lineHeight: 1.2,
+            lineHeight: 1.22,
             letterSpacing: -1.8 * S,
+            boxSizing: "border-box",
           }}
         >
           <div>
-            <LyricSpan frame={frame} startFrame={16} duration={14}>That don&apos;t mean</LyricSpan>
+            <LyricSpan frame={frame} startFrame={886} duration={10} S={S}>That</LyricSpan>{" "}
+            <LyricSpan frame={frame} startFrame={898} duration={10} S={S}>don&apos;t</LyricSpan>{" "}
+            <LyricSpan frame={frame} startFrame={910} duration={10} S={S}>mean</LyricSpan>
           </div>
           <div>
-            <LyricSpan frame={frame} startFrame={56} duration={14}>that I don&apos;t</LyricSpan>{" "}
-            <LyricSpan frame={frame} startFrame={92} duration={14}>care</LyricSpan>
+            <LyricSpan frame={frame} startFrame={926} duration={10} S={S}>that</LyricSpan>{" "}
+            <LyricSpan frame={frame} startFrame={938} duration={10} S={S}>I</LyricSpan>{" "}
+            <LyricSpan frame={frame} startFrame={950} duration={10} S={S}>don&apos;t</LyricSpan>{" "}
+            <LyricSpan frame={frame} startFrame={964} duration={12} S={S}>care</LyricSpan>
           </div>
         </IosGlassBox>
 
-        {/* Bottom Play Scrubber + Blue Send ↑ Circle */}
+        {/* Bottom Play Circle + Scrub Bar + Glowing Blue iMessage Send ↑ */}
         <IosGlassBox
           S={S}
           radius={999}
-          tint="rgba(255, 255, 255, 0.12)"
-          borderAlpha={0.22}
+          tint="rgba(255, 255, 255, 0.11)"
+          borderAlpha={0.24}
           style={{
             width: "100%",
-            height: 86 * S,
-            padding: `0 ${14 * S}px 0 ${24 * S}px`,
+            height: 92 * S,
+            padding: `0 ${16 * S}px 0 ${22 * S}px`,
             display: "flex",
             flexDirection: "row",
             alignItems: "center",
             gap: 24 * S,
+            boxSizing: "border-box",
           }}
         >
-          <div style={{ width: 52 * S, height: 52 * S, borderRadius: "50%", background: "rgba(255,255,255,0.16)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div
+            style={{
+              width: 56 * S,
+              height: 56 * S,
+              borderRadius: "50%",
+              background: "rgba(255, 255, 255, 0.22)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
             <svg width={22 * S} height={22 * S} viewBox="0 0 24 24" fill="#FFFFFF">
               <polygon points="7 4 20 12 7 20 7 4" />
             </svg>
           </div>
 
-          {/* Scrub Bar */}
           <div style={{ flex: 1, height: 6 * S, borderRadius: 99 * S, background: "rgba(255,255,255,0.22)", overflow: "hidden" }}>
             <div style={{ width: `${(playP * 100).toFixed(1)}%`, height: "100%", background: "#FFFFFF", borderRadius: 99 * S }} />
           </div>
 
-          {/* Blue iMessage Send ↑ Circle */}
           <div
             style={{
-              width: 58 * S,
-              height: 58 * S,
+              width: 64 * S,
+              height: 64 * S,
               borderRadius: "50%",
               background: "#0A84FF",
+              boxShadow: `0 0 ${(20 + sendGlow * 20) * S}px rgba(10, 132, 255, ${(0.45 + sendGlow * 0.45).toFixed(2)})`,
+              transform: `scale(${1 + sendGlow * 0.08})`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              opacity: 0.25 + 0.75 * sendIn,
-              transform: `scale(${0.82 + 0.18 * sendIn})`,
+              flexShrink: 0,
             }}
           >
-            <svg width={26 * S} height={26 * S} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg width={28 * S} height={28 * S} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="19" x2="12" y2="5" />
               <polyline points="5 12 12 5 19 12" />
             </svg>
           </div>
         </IosGlassBox>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      </div>
+    </WorldTile>
   );
 };
 
 /**
- * SCENE 9 (16.80s -> 18.70s): APPLE MUSIC SPINNING 12" VINYL ("This one's dedicated")
- * Giant realistic spinning black vinyl with ruby-crimson label + frosted lyric ribbon + pink heart!
+ * SCENE 9 (17.00s -> 18.55s): APPLE MUSIC SPINNING 12" VINYL — World (4880, 4880)
+ * Giant photorealistic 3D-lit black spinning vinyl disc with ruby center label softly glowing
+ * through the edge-to-edge frosted horizontal lyric banner ("This one's / dedicated") + red heart!
  */
-export const Scene9SpinningVinyl: React.FC<SceneProps> = ({ duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-  const S = getSquareScale(width, height);
-  const drift = cameraDrift(frame, 0.35);
-
-  const coreDur = duration - DEDICATED_XOVER; // 114f
-  const enterP = easeRange(frame, [0, DEDICATED_XOVER], [0, 1], SLIDE_EASE);
-  const exitP = easeRange(frame, [coreDur, duration], [0, 1], SLIDE_EASE);
-
-  const zoomP = easeRange(frame, [0, coreDur], [0, 1], CURVES.cinematicEase);
-  const vinylRot = frame * 2.2;
-
-  const camX = (1 - enterP) * 260 - exitP * 320;
-  const camScale = 0.96 + zoomP * 0.08;
+export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
+  const vinylRot = frame * 2.1;
 
   return (
-    <AbsoluteFill style={{ opacity: enterP * (1 - exitP), overflow: "hidden" }}>
-      <AppleMoodBackdrop
-        S={S}
-        topColor="#942D46"
-        midColor="#611B2D"
-        bottomColor="#2B0B14"
-        beamColor="rgba(255, 200, 214, 0.10)"
-        beamShift={8.4}
-      />
-
-      <AbsoluteFill
+    <WorldTile worldX={WORLD_POSITIONS.s9.x} worldY={WORLD_POSITIONS.s9.y} S={S}>
+      <div
         style={{
-          transform: cameraTransform(
-            { x: camX + drift.x, y: drift.y, scale: camScale, perspective: 1600 },
-            S
-          ),
+          width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${114 * S}px ${48 * S}px ${64 * S}px`,
+          padding: `${52 * S}px ${48 * S}px ${54 * S}px`,
+          boxSizing: "border-box",
         }}
       >
-        <div style={{ fontFamily: FONTS.sfText, fontSize: 22 * S, fontWeight: 500, color: "rgba(255,255,255,0.74)" }}>
-          Music
+        {/* Top Bar (< Music) */}
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <IosCircleBtn S={S} size={42}>
+            <span style={{ fontSize: 24 * S, marginTop: -2 * S }}>‹</span>
+          </IosCircleBtn>
+          <span style={{ fontFamily: FONTS.sfText, fontSize: 23 * S, fontWeight: 600, color: "rgba(255,255,255,0.84)" }}>
+            Music
+          </span>
+          <div style={{ width: 42 * S }} />
         </div>
 
-        {/* Center Spinning 12" Matte Black Vinyl Disc + Frosted Glass Lyric Ribbon */}
-        <div style={{ position: "relative", width: 760 * S, height: 760 * S, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {/* Center Photorealistic Spinning 12" Vinyl Disc + Frosted Lyric Band */}
+        <div
+          style={{
+            position: "relative",
+            width: 820 * S,
+            height: 820 * S,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {/* Rotating Micro-Grooved Black Vinyl Record */}
           <div
             style={{
-              width: 720 * S,
-              height: 720 * S,
+              width: 780 * S,
+              height: 780 * S,
               borderRadius: "50%",
               background:
-                "repeating-radial-gradient(circle at center, #111114 0px, #111114 4px, #1D1D22 5.5px, #0E0E10 8px)",
-              border: `${2 * S}px solid rgba(255,255,255,0.16)`,
-              boxShadow: `0 ${28 * S}px ${76 * S}px rgba(0,0,0,0.58)`,
+                "repeating-radial-gradient(circle at center, #0E0E11 0px, #0E0E11 3.5px, #1B1B21 5px, #0B0B0D 7px)",
+              border: `${2 * S}px solid rgba(255, 255, 255, 0.20)`,
+              boxShadow: `0 ${30 * S}px ${80 * S}px rgba(0, 0, 0, 0.62)`,
               transform: `rotate(${vinylRot}deg)`,
               display: "flex",
               alignItems: "center",
@@ -511,119 +650,114 @@ export const Scene9SpinningVinyl: React.FC<SceneProps> = ({ duration }) => {
               position: "relative",
             }}
           >
-            {/* Subtle Natural Vinyl Specular Arc */}
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: "50%",
-                background:
-                  "conic-gradient(from 30deg, transparent 0deg, rgba(255,255,255,0.12) 45deg, transparent 90deg, transparent 210deg, rgba(255,255,255,0.09) 250deg, transparent 300deg)",
-              }}
-            />
             {/* Ruby-Crimson Vinyl Center Label */}
             <div
               style={{
-                width: 245 * S,
-                height: 245 * S,
+                width: 268 * S,
+                height: 268 * S,
                 borderRadius: "50%",
-                background: "radial-gradient(circle at 40% 35%, #D13D61 0%, #9E2343 100%)",
+                background: "radial-gradient(circle at 38% 35%, #EA3868 0%, #B81E47 68%, #7F1230 100%)",
+                boxShadow: `0 0 ${28 * S}px rgba(234, 56, 104, 0.45)`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <div style={{ width: 28 * S, height: 28 * S, borderRadius: "50%", background: "#14090D" }} />
+              <div style={{ width: 32 * S, height: 32 * S, borderRadius: "50%", background: "#14070B" }} />
             </div>
           </div>
 
-          {/* Frosted Horizontal Glass Lyric Ribbon crossing the Spinning Record */}
-          <IosGlassBox
-            S={S}
-            radius={30}
-            tint="rgba(22, 16, 20, 0.56)"
-            borderAlpha={0.28}
+          {/* Stationary Diagonal Glossy Specular Reflection Cone across Vinyl (pure realism!) */}
+          <div
             style={{
               position: "absolute",
               width: 780 * S,
-              padding: `${28 * S}px ${36 * S}px`,
+              height: 780 * S,
+              borderRadius: "50%",
+              pointerEvents: "none",
+              background:
+                "conic-gradient(from -35deg, transparent 0deg, rgba(255,255,255,0.22) 32deg, transparent 68deg, transparent 178deg, rgba(255,255,255,0.18) 212deg, transparent 250deg)",
+            }}
+          />
+
+          {/* Wide Frosted Horizontal Glass Lyric Banner crossing over the Vinyl */}
+          <IosGlassBox
+            S={S}
+            radius={42}
+            tint="rgba(26, 16, 22, 0.42)"
+            borderAlpha={0.32}
+            blur={18}
+            style={{
+              position: "absolute",
+              width: 850 * S,
+              padding: `${32 * S}px ${40 * S}px`,
               textAlign: "center",
               fontFamily: FONTS.sfDisplay,
-              fontSize: 78 * S,
+              fontSize: 80 * S,
               fontWeight: 700,
               lineHeight: 1.12,
               letterSpacing: -2.0 * S,
             }}
           >
             <div>
-              <LyricSpan frame={frame} startFrame={10} duration={12}>This one&apos;s</LyricSpan>
+              <LyricSpan frame={frame} startFrame={1028} duration={10} S={S}>This</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={1040} duration={10} S={S}>one&apos;s</LyricSpan>
             </div>
             <div>
-              <LyricSpan frame={frame} startFrame={38} duration={14}>dedicated</LyricSpan>
+              <LyricSpan frame={frame} startFrame={1054} duration={14} S={S}>dedicated</LyricSpan>
             </div>
           </IosGlassBox>
 
-          {/* Crisp Crimson Heart on Lower Edge of Vinyl */}
-          <div style={{ position: "absolute", bottom: 64 * S }}>
-            <svg width={44 * S} height={44 * S} viewBox="0 0 24 24" fill="#FF375F">
+          {/* Glowing Crimson Heart on Lower Edge of Vinyl */}
+          <div style={{ position: "absolute", bottom: 68 * S }}>
+            <svg
+              width={46 * S}
+              height={46 * S}
+              viewBox="0 0 24 24"
+              fill="#FF375F"
+              style={{ filter: `drop-shadow(0 0 ${14 * S}px rgba(255, 55, 95, 0.65))` }}
+            >
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
           </div>
         </div>
 
-        <div style={{ height: 24 * S }} />
-      </AbsoluteFill>
-    </AbsoluteFill>
+        <div style={{ height: 14 * S }} />
+      </div>
+    </WorldTile>
   );
 };
 
 /**
- * SCENE 10 (18.70s -> 21.00s): APPLE MUSIC "FOR YOU" FINALE ("to that girl / out there")
- * Centered rounded-square framed portrait of Baek Song-min holding pale flower (bsm_04.jpg!)
- * + editorial italic serif "out there" + Apple Music controls with heart filling pink + seamless loop!
- * Camouflaged Watermark #3: subtle "dreemotion" micro-tag inside the player chrome (ZERO TikTok bumper!)
+ * SCENE 10 (18.95s -> 21.00s): APPLE MUSIC "FOR YOU" FINALE — World (6100, 4880)
+ * Centered rounded-square portrait of Baek Song-min holding ivory flower (bsm_04.jpg) +
+ * intimate "to that girl / out there" typography + curved-by-fisheye Apple Music progress bar
+ * + AirPlay / Rewind / Pause / Forward / Heart blooming ruby-pink + camouflaged micro-tag!
  */
-export const Scene10ForYouFinale: React.FC<SceneProps> = ({ config, duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
-  const S = getSquareScale(width, height);
-  const drift = cameraDrift(frame, 0.35);
-
-  const enterP = easeRange(frame, [0, DEDICATED_XOVER], [0, 1], SLIDE_EASE);
-  const endFade = easeRange(frame, [duration - 22, duration - 2], [1, 0], CURVES.cinematicEase);
-
-  const cardIn = appleSpring(frame, fps, 4, "smooth");
-  const heartFillP = easeRange(frame, [82, 98], [0, 1], CURVES.appleGlide);
-  const heartColor = interpolateColors(heartFillP, [0, 1], ["rgba(255,255,255,0.68)", "#FF375F"]);
-
-  const camX = (1 - enterP) * 280;
-  const camScale = 0.98 + easeRange(frame, [0, duration], [0, 0.05], CURVES.cinematicEase);
+export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S }) => {
+  const heartFillP = easeRange(frame, [1214, 1236], [0, 1], CURVES.appleGlide);
+  const heartColor = interpolateColors(
+    heartFillP,
+    [0, 1],
+    ["rgba(255, 255, 255, 0.72)", "#FF375F"]
+  );
+  const progressPct = easeRange(frame, [1135, 1260], [64, 96], CURVES.cinematicEase);
 
   return (
-    <AbsoluteFill style={{ opacity: enterP * endFade, overflow: "hidden" }}>
-      <AppleMoodBackdrop
-        S={S}
-        topColor="#8D3B56"
-        midColor="#5E233A"
-        bottomColor="#280E1A"
-        beamColor="rgba(255, 224, 236, 0.11)"
-        beamShift={9.4}
-      />
-
-      <AbsoluteFill
+    <WorldTile worldX={WORLD_POSITIONS.s10.x} worldY={WORLD_POSITIONS.s10.y} S={S}>
+      <div
         style={{
-          transform: cameraTransform(
-            { x: camX + drift.x, y: drift.y, scale: camScale, perspective: 1600 },
-            S
-          ),
+          width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${112 * S}px ${56 * S}px ${60 * S}px`,
+          padding: `${52 * S}px ${56 * S}px ${54 * S}px`,
+          boxSizing: "border-box",
         }}
       >
-        {/* Top Bar (For You ...) */}
+        {/* Top Bar (v For You ...) */}
         <div
           style={{
             width: "100%",
@@ -631,93 +765,181 @@ export const Scene10ForYouFinale: React.FC<SceneProps> = ({ config, duration }) 
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            fontFamily: FONTS.sfText,
-            fontSize: 22 * S,
-            fontWeight: 600,
-            color: "rgba(255,255,255,0.78)",
           }}
         >
-          <span style={{ opacity: 0.45, fontSize: 14 * S }}>{config.camouflagedTag}</span>
-          <span>For You</span>
-          <span>•••</span>
+          <IosCircleBtn S={S} size={42}>
+            <svg width={20 * S} height={20 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </IosCircleBtn>
+          <span style={{ fontFamily: FONTS.sfText, fontSize: 23 * S, fontWeight: 600, color: "rgba(255,255,255,0.88)" }}>
+            For You
+          </span>
+          <IosCircleBtn S={S} size={42}>
+            <span style={{ fontSize: 16 * S, letterSpacing: 1 * S }}>•••</span>
+          </IosCircleBtn>
         </div>
 
-        {/* Center Framed Rounded-Square Portrait of Baek Song-min holding flower! */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 36 * S }}>
+        {/* Center Rounded-Square Framed Portrait of Baek Song-min holding ivory flower! */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 34 * S,
+          }}
+        >
           <IosGlassBox
             S={S}
-            radius={34}
+            radius={38}
             tint="rgba(255, 255, 255, 0.14)"
             borderAlpha={0.30}
             style={{
-              width: 440 * S,
-              height: 455 * S,
-              padding: 12 * S,
-              transform: `scale(${0.92 + 0.08 * cardIn})`,
+              width: 450 * S,
+              height: 465 * S,
+              padding: 10 * S,
+              boxShadow: `0 ${26 * S}px ${66 * S}px rgba(0, 0, 0, 0.42)`,
             }}
           >
-            <div style={{ width: "100%", height: "100%", borderRadius: 24 * S, overflow: "hidden" }}>
+            <div style={{ width: "100%", height: "100%", borderRadius: 29 * S, overflow: "hidden" }}>
               <Img
                 src={staticFile(config.photos.forYou)}
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 22%" }}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 22%",
+                }}
               />
             </div>
           </IosGlassBox>
 
-          {/* Word-by-Word Lyrics ("to that girl" + editorial italic serif "out there"!) */}
-          <div style={{ textAlign: "center", lineHeight: 1.12 }}>
-            <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 66 * S, fontWeight: 700, letterSpacing: -1.6 * S }}>
-              <LyricSpan frame={frame} startFrame={12} duration={14}>to that girl</LyricSpan>
+          {/* Intimate Lyrics ("to that girl" bold / "out there" clean light-regular SF Pro) */}
+          <div style={{ textAlign: "center", lineHeight: 1.18 }}>
+            <div
+              style={{
+                fontFamily: FONTS.sfDisplay,
+                fontSize: 66 * S,
+                fontWeight: 700,
+                letterSpacing: -1.6 * S,
+              }}
+            >
+              <LyricSpan frame={frame} startFrame={1142} duration={10} S={S}>to</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={1154} duration={10} S={S}>that</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={1166} duration={11} S={S}>girl</LyricSpan>
             </div>
-            <div style={{ fontFamily: FONTS.editorialSerif, fontStyle: "italic", fontSize: 80 * S, fontWeight: 600, letterSpacing: -1.4 * S, marginTop: 2 * S }}>
-              <LyricSpan frame={frame} startFrame={50} duration={14}>out</LyricSpan>{" "}
-              <LyricSpan frame={frame} startFrame={78} duration={14}>there</LyricSpan>
+            <div
+              style={{
+                fontFamily: FONTS.sfDisplay,
+                fontSize: 64 * S,
+                fontWeight: 400,
+                letterSpacing: -1.0 * S,
+              }}
+            >
+              <LyricSpan frame={frame} startFrame={1188} duration={12} S={S}>out</LyricSpan>{" "}
+              <LyricSpan frame={frame} startFrame={1212} duration={14} S={S}>there</LyricSpan>
             </div>
           </div>
         </div>
 
-        {/* Bottom Authentic Apple Music Transport Controls + Heart Filling Ruby Pink! */}
+        {/* Bottom Apple Music Curved-by-Fisheye Scrubber + Transport Controls */}
         <div
           style={{
             width: "88%",
             display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            color: "rgba(255,255,255,0.88)",
+            flexDirection: "column",
+            gap: 24 * S,
           }}
         >
-          {/* AirPlay */}
-          <svg width={30 * S} height={30 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.72 }}>
-            <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
-            <polygon points="12 15 17 21 7 21 12 15" fill="currentColor" />
-          </svg>
-          {/* Rewind */}
-          <svg width={40 * S} height={40 * S} viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="11 19 2 12 11 5 11 19" /><polygon points="22 19 13 12 22 5 22 19" />
-          </svg>
-          {/* Pause */}
-          <svg width={46 * S} height={46 * S} viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="4" width="4" height="16" rx="1.5" /><rect x="14" y="4" width="4" height="16" rx="1.5" />
-          </svg>
-          {/* Forward */}
-          <svg width={40 * S} height={40 * S} viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="13 19 22 12 13 5 13 19" /><polygon points="2 19 11 12 2 5 2 19" />
-          </svg>
-          {/* Favorite Heart smoothly filling ruby-pink! */}
-          <svg
-            width={34 * S}
-            height={34 * S}
-            viewBox="0 0 24 24"
-            fill={heartFillP > 0.05 ? heartColor : "none"}
-            stroke={heartColor}
-            strokeWidth="2"
-            style={{ transform: `scale(${1 + Math.sin(heartFillP * Math.PI) * 0.22})` }}
+          {/* Thin White Scrubber Line (curves organically through the fisheye barrel lens!) */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 * S }}>
+            <div
+              style={{
+                width: "100%",
+                height: 6 * S,
+                borderRadius: 99 * S,
+                background: "rgba(255, 255, 255, 0.24)",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  width: `${progressPct.toFixed(1)}%`,
+                  height: "100%",
+                  borderRadius: 99 * S,
+                  background: "#FFFFFF",
+                  boxShadow: `0 0 ${10 * S}px rgba(255, 255, 255, 0.65)`,
+                }}
+              />
+            </div>
+            {/* Camouflaged Watermark #3: ultra-subtle player metadata label */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+                fontFamily: FONTS.sfText,
+                fontSize: 13 * S,
+                fontWeight: 500,
+                color: "rgba(255, 255, 255, 0.36)",
+              }}
+            >
+              <span>{config.camouflagedTag}</span>
+              <span>-0:02</span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              color: "rgba(255, 255, 255, 0.90)",
+            }}
           >
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
+            {/* AirPlay */}
+            <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.72 }}>
+              <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
+              <polygon points="12 15 17 21 7 21 12 15" fill="currentColor" />
+            </svg>
+            {/* Rewind */}
+            <svg width={40 * S} height={40 * S} viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="11 19 2 12 11 5 11 19" />
+              <polygon points="22 19 13 12 22 5 22 19" />
+            </svg>
+            {/* Pause */}
+            <svg width={46 * S} height={46 * S} viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1.5" />
+              <rect x="14" y="4" width="4" height="16" rx="1.5" />
+            </svg>
+            {/* Forward */}
+            <svg width={40 * S} height={40 * S} viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="13 19 22 12 13 5 13 19" />
+              <polygon points="2 19 11 12 2 5 2 19" />
+            </svg>
+            {/* Heart smoothly blooming ruby-pink! */}
+            <svg
+              width={36 * S}
+              height={36 * S}
+              viewBox="0 0 24 24"
+              fill={heartFillP > 0.05 ? heartColor : "none"}
+              stroke={heartColor}
+              strokeWidth="2"
+              style={{
+                transform: `scale(${1 + Math.sin(heartFillP * Math.PI) * 0.24})`,
+                filter:
+                  heartFillP > 0.2
+                    ? `drop-shadow(0 0 ${14 * S}px rgba(255, 55, 95, ${(heartFillP * 0.7).toFixed(2)}))`
+                    : "none",
+              }}
+            >
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </div>
         </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
+      </div>
+    </WorldTile>
   );
 };

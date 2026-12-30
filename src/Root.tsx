@@ -146,6 +146,18 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={DEFAULT_DEDICATED_CONFIG}
       />
 
+      {/* Overscanned 2760x2760 4K canvas -> 3-channel radial optical fisheye + halation -> 2160x2160 */}
+      <Composition
+        id="DedicatedSquare4KOverscan"
+        component={DedicatedFilm}
+        durationInFrames={DEDICATED_TOTAL_FRAMES}
+        fps={DEDICATED_FPS}
+        width={2760}
+        height={2760}
+        schema={DedicatedConfigSchema}
+        defaultProps={DEFAULT_DEDICATED_CONFIG}
+      />
+
       <Composition
         id="Dedicated4x3"
         component={DedicatedFilm}

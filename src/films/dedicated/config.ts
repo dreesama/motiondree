@@ -24,25 +24,32 @@ export const DEFAULT_DEDICATED_CONFIG: DedicatedConfig = {
     facetime: "photos/bsm_17.jpg",   // Minimalist clean close-up portrait for FaceTime circular avatar
     mapsPin: "photos/bsm_05.jpg",    // Warm cafe portrait for floating Apple Maps heart pin
     contacts: "photos/bsm_12.jpg",   // Tailored blazer portrait for iOS Contacts Card
-    forYou: "photos/bsm_04.jpg",     // Holding pale ivory flower close-up for "For You" finale!
+    forYou: "photos/bsm_04.jpg",     // Holding pale ivory flower close-up for "For You" finale
   },
 };
 
 export const DEDICATED_FPS = 60;
-export const DEDICATED_DURATION_SECONDS = 21.0; // Exact end of song before TikTok bumper at 21.13s!
-export const DEDICATED_TOTAL_FRAMES = Math.round(DEDICATED_DURATION_SECONDS * DEDICATED_FPS); // 1260 frames
-export const DEDICATED_XOVER = 16; // Smooth 16-frame (0.27s) symmetric Apple glide overlap!
+export const DEDICATED_DURATION_SECONDS = 21.0; // Exact end of song before TikTok bumper at 21.13s
+export const DEDICATED_TOTAL_FRAMES = Math.round(
+  DEDICATED_DURATION_SECONDS * DEDICATED_FPS
+); // 1260 frames
 
-// Exact 60fps cut points verified directly against the uploaded reference video's RGB transitions & audio beats!
-export const DEDICATED_TIMELINE = {
-  s1:  { from: 0,    duration: 117 + DEDICATED_XOVER }, // 00.00s -> 01.95s  FaceTime Audio ("All the love I'm giving")
-  s2:  { from: 117,  duration: 120 + DEDICATED_XOVER }, // 01.95s -> 03.95s  Voice Memos ("Don't act like you don't know")
-  s3:  { from: 237,  duration: 144 + DEDICATED_XOVER }, // 03.95s -> 06.35s  Apple Maps Directions ("I was out there on the road")
-  s4:  { from: 381,  duration: 120 + DEDICATED_XOVER }, // 06.35s -> 08.35s  Driving Focus Speedometer ("Life out of control")
-  s5:  { from: 501,  duration: 114 + DEDICATED_XOVER }, // 08.35s -> 10.25s  iOS Contacts ("She became a victim")
-  s6:  { from: 615,  duration: 120 + DEDICATED_XOVER }, // 10.25s -> 12.25s  iOS Calendar ("to my busy schedule")
-  s7:  { from: 735,  duration: 129 + DEDICATED_XOVER }, // 12.25s -> 14.40s  iOS Notes ("And I know that it's not fair")
-  s8:  { from: 864,  duration: 144 + DEDICATED_XOVER }, // 14.40s -> 16.80s  iOS Audio Message ("That don't mean that I don't care")
-  s9:  { from: 1008, duration: 114 + DEDICATED_XOVER }, // 16.80s -> 18.70s  Spinning Vinyl ("This one's dedicated")
-  s10: { from: 1122, duration: 138 },                   // 18.70s -> 21.00s  For You Player ("to that girl out there")
+/**
+ * Spatial World Grid spacing (logical 1080x1080 design viewport + 140px seamless glass margin).
+ * Every single iOS app lives on ONE continuous 2D spatial world traversed by ONE 3D camera,
+ * matching the exact whip-pan geometry of the reference edit (zero crossfade cuts!).
+ */
+export const WORLD_CELL = 1220;
+
+export const WORLD_POSITIONS = {
+  s1:  { col: 0, row: 0, x: 0 * WORLD_CELL, y: 0 * WORLD_CELL }, // FaceTime Audio
+  s2:  { col: 0, row: 1, x: 0 * WORLD_CELL, y: 1 * WORLD_CELL }, // Voice Memos (pan DOWN)
+  s3:  { col: 1, row: 1, x: 1 * WORLD_CELL, y: 1 * WORLD_CELL }, // Apple Maps (pan RIGHT)
+  s4:  { col: 2, row: 1, x: 2 * WORLD_CELL, y: 1 * WORLD_CELL }, // Driving Speedometer (pan RIGHT)
+  s5:  { col: 2, row: 2, x: 2 * WORLD_CELL, y: 2 * WORLD_CELL }, // Contacts Card (pan DOWN)
+  s6:  { col: 2, row: 3, x: 2 * WORLD_CELL, y: 3 * WORLD_CELL }, // Calendar Schedule (pan DOWN)
+  s7:  { col: 3, row: 3, x: 3 * WORLD_CELL, y: 3 * WORLD_CELL }, // Apple Notes (pan RIGHT)
+  s8:  { col: 3, row: 4, x: 3 * WORLD_CELL, y: 4 * WORLD_CELL }, // Audio Message (pan DOWN)
+  s9:  { col: 4, row: 4, x: 4 * WORLD_CELL, y: 4 * WORLD_CELL }, // Spinning Vinyl (pan RIGHT)
+  s10: { col: 5, row: 4, x: 5 * WORLD_CELL, y: 4 * WORLD_CELL }, // For You Finale (pan RIGHT)
 } as const;
