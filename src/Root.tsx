@@ -14,6 +14,13 @@ import {
   LOML_TOTAL_FRAMES,
   LomlConfigSchema,
 } from "./films/loml/config";
+import { CodefestFilm } from "./films/codefest/CodefestFilm";
+import {
+  CODEFEST_FPS,
+  CODEFEST_TOTAL_FRAMES,
+  CodefestConfigSchema,
+  DEFAULT_CODEFEST_CONFIG,
+} from "./films/codefest/config";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -84,6 +91,40 @@ export const RemotionRoot: React.FC = () => {
         height={3840}
         schema={LomlConfigSchema}
         defaultProps={DEFAULT_LOML_CONFIG}
+      />
+
+      {/* ==================== FILM 3: STI NATIONAL CODEFEST JOURNEY (30s) ==================== */}
+      <Composition
+        id="Codefest4x3"
+        component={CodefestFilm}
+        durationInFrames={CODEFEST_TOTAL_FRAMES}
+        fps={CODEFEST_FPS}
+        width={2880}
+        height={2160}
+        schema={CodefestConfigSchema}
+        defaultProps={DEFAULT_CODEFEST_CONFIG}
+      />
+
+      <Composition
+        id="Codefest16x9"
+        component={CodefestFilm}
+        durationInFrames={CODEFEST_TOTAL_FRAMES}
+        fps={CODEFEST_FPS}
+        width={3840}
+        height={2160}
+        schema={CodefestConfigSchema}
+        defaultProps={DEFAULT_CODEFEST_CONFIG}
+      />
+
+      <Composition
+        id="Codefest9x16"
+        component={CodefestFilm}
+        durationInFrames={CODEFEST_TOTAL_FRAMES}
+        fps={CODEFEST_FPS}
+        width={2160}
+        height={3840}
+        schema={CodefestConfigSchema}
+        defaultProps={DEFAULT_CODEFEST_CONFIG}
       />
     </>
   );
