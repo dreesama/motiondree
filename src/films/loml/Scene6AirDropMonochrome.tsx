@@ -1,13 +1,11 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Img,
   interpolate,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { LomlConfig, LOML_XOVER } from "./config";
+import { LomlConfig, LOML_MORPH } from "./config";
 import {
   appleSpring,
   cameraDrift,
@@ -16,13 +14,41 @@ import {
   easeRange,
   FONTS,
 } from "../../lib/motion";
-import { AppleGlass, getScale } from "../../components/AppleUI";
+import {
+  FramedMemoryCard,
+  getScale,
+  LiquidGlass,
+} from "../../components/AppleUI";
+import { AppleLiquidSilkWebGL } from "../../components/ThreeBackdrop";
 
 interface Scene6Props {
   config: LomlConfig;
   duration: number;
 }
 
+/**
+ * Helper to smoothly interpolate two #RRGGBB hex colors for seamless infinite loop palette morph!
+ */
+function lerpHex(hexA: string, hexB: string, t: number): string {
+  const clampT = Math.max(0, Math.min(1, t));
+  const a = parseInt(hexA.slice(1), 16);
+  const b = parseInt(hexB.slice(1), 16);
+  const r = Math.round(((a >> 16) & 255) * (1 - clampT) + ((b >> 16) & 255) * clampT);
+  const g = Math.round(((a >> 8) & 255) * (1 - clampT) + ((b >> 8) & 255) * clampT);
+  const bl = Math.round((a & 255) * (1 - clampT) + (b & 255) * clampT);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+}
+
+/**
+ * SCENE 6 (25.00s -> 30.00s): FRAMED POLAROID & LIQUID GLASS KEEPSAKE DIPTYCH -> SEAMLESS LOOP
+ * Exact vocal cues:
+ * - 25.25s (f=15, SECOND CHORUS PEAK 0.301 at 26.25s = f=75): "You and I go from one kiss"
+ * - 27.75s (f=165): "to gettin' married"
+ * - 28.80s -> 30.00s (f=228 -> 300): Cards float gracefully away & Silk palette morphs directly into
+ *   Scene 1 Frame 0's exact Pearl-Alpine Apple Silk palette for a CLEAN, ZERO-BLACK infinite loop!
+ * - ZERO full-bleed raw faces, ZERO footer, ZERO outro watermark card, ZERO subject name!
+ * - Camouflaged Watermark #3: subtle "dreemotion · 35mm" embossed on the Polaroid lower-right border!
+ */
 export const Scene6AirDropMonochrome: React.FC<Scene6Props> = ({
   config,
   duration,
@@ -30,318 +56,191 @@ export const Scene6AirDropMonochrome: React.FC<Scene6Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.85);
+  const drift = cameraDrift(frame, 0.5);
 
-  const entryFade = easeRange(frame, [0, LOML_XOVER], [0, 1], CURVES.appleGlide);
+  const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
+  const entryP = easeRange(frame, [0, 32], [1, 0], CURVES.whipOut);
+  const glideP = easeRange(frame, [20, 240], [0, 1], CURVES.cinematicEase);
 
-  // Phase 1 (0..104f): Authentic Frosted iOS 18 AirDrop Memory Sheet -> haptic tap on "Accept" at f=86!
-  // Phase 2 (96..256f): Sheet dissolves & expands seamlessly into full-bleed Leica Silver-Gelatin Monochrome!
-  const tTap = 84;
-  const sheetIn = appleSpring(frame, fps, 8, "smooth");
-  const tapRipple = Math.exp(-Math.pow((frame - tTap) / 6, 2));
-  const acceptExpand = easeRange(frame, [tTap + 6, tTap + 34], [0, 1], CURVES.expoInOut);
+  // Seamless loop-out dissolve over final 42 frames (254..296f) -> reveals clean Scene 1 Pearl-Alpine Silk!
+  const loopOut = easeRange(frame, [252, duration - 4], [0, 1], CURVES.appleGlide);
+  const paletteMorph = easeRange(frame, [232, duration - 2], [0, 1], CURVES.cinematicEase);
 
-  // Smooth crossfade from midnight shadow portrait (#11) -> iconic minimal portrait (#17)
-  const monoCross = easeRange(frame, [tTap + 52, tTap + 96], [0, 1], CURVES.appleGlide);
+  // Warm Champagne-Pearl palette morphs pixel-perfectly into Scene 1's ["#CFD9E8", "#E6ECF5", "#BFCDE3", "#FFF8EE"]
+  const silkPalette: [string, string, string, string] = [
+    lerpHex("#D8DCE8", "#CFD9E8", paletteMorph),
+    lerpHex("#EDE6E4", "#E6ECF5", paletteMorph),
+    lerpHex("#C9D3E6", "#BFCDE3", paletteMorph),
+    lerpHex("#FFF4E6", "#FFF8EE", paletteMorph),
+  ];
 
-  // Subtle Leica directional shutter-drag breath (refined & silky, never muddy!)
-  const shutterDrag =
-    2.4 +
-    Math.sin(monoCross * Math.PI) * 12 +
-    Math.sin(frame * 0.08) * 1.1;
+  // Exact vocal timing springs
+  const cardAIn = appleSpring(frame, fps, 10, "smooth");
+  const cardBIn = appleSpring(frame, fps, 28, "smooth");
+  const line1In = appleSpring(frame, fps, 14, "smooth");
+  const peakGlow = easeRange(frame, [52, 95], [0, 1], CURVES.expoInOut);
+  const line2In = appleSpring(frame, fps, 162, "smooth");
+  const marriedAura = easeRange(frame, [166, 206], [0, 1], CURVES.expoInOut);
 
-  // Smooth luxury slow push-in
-  const camScale =
-    1.05 +
-    interpolate(frame, [0, duration], [0, 0.10], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    });
-
-  // Smooth fade to deep cinema black at end for static dreemotion outro!
-  const endFade = easeRange(frame, [duration - 30, duration], [1, 0], CURVES.cinematicEase);
-
-  const monoQuoteIn = appleSpring(frame, fps, tTap + 32, "smooth");
-  const footerOpacity = easeRange(frame, [tTap + 20, tTap + 42], [0, 1], CURVES.appleGlide) * endFade;
+  const camScale = 0.96 + (1 - entryP) * 0.04 + glideP * 0.05 - loopOut * 0.04;
+  const camRy = interpolate(glideP, [0, 1], [4, -3]);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#050608",
+        backgroundColor: "#DCE4F0",
         overflow: "hidden",
         opacity: entryFade,
       }}
     >
-      <svg width="0" height="0" style={{ position: "absolute" }}>
-        <defs>
-          <filter id="lomlLeicaDrag" x="-20%" y="-10%" width="140%" height="120%">
-            <feGaussianBlur
-              in="SourceGraphic"
-              stdDeviation={`${(shutterDrag * 0.45 * S).toFixed(2)} ${(0.6 * S).toFixed(2)}`}
-            />
-          </filter>
-        </defs>
-      </svg>
+      {/* Authentic Apple Pearl-Champagne Silk -> Morphs seamlessly into Scene 1 Frame 0! */}
+      <AppleLiquidSilkWebGL palette={silkPalette} timeOffset={5.5} />
 
-      {/* BACKGROUND / FULL-BLEED LEICA MONOCHROME STAGE */}
+      {/* Subtle warm sunlight bloom peaking at 26.25s ("from one kiss") */}
       <AbsoluteFill
         style={{
-          opacity: endFade,
-          transform: cameraTransform(
-            {
-              x: drift.x,
-              y: drift.y,
-              rz: drift.rz * 0.5,
-              scale: camScale,
-              perspective: 1750,
-            },
-            S
-          ),
-        }}
-      >
-        {/* Portrait A (starts slightly blurred behind AirDrop sheet -> clears & turns silver-gelatin B&W on Accept!) */}
-        <Img
-          src={staticFile(config.photos.monochromeA)}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "50% 24%",
-            opacity: 1 - monoCross,
-            filter: `grayscale(${(0.35 + 0.65 * acceptExpand).toFixed(3)}) contrast(1.2) brightness(${(0.68 + 0.36 * acceptExpand).toFixed(3)}) blur(${((1 - acceptExpand) * 14 * S).toFixed(1)}px) url(#lomlLeicaDrag)`,
-          }}
-        />
-
-        {/* Portrait B: Minimalist Studio B&W Finale */}
-        {monoCross > 0.01 && (
-          <Img
-            src={staticFile(config.photos.monochromeB)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "50% 18%",
-              opacity: monoCross,
-              filter: "grayscale(1) contrast(1.18) brightness(1.04) url(#lomlLeicaDrag)",
-            }}
-          />
-        )}
-
-        {/* Luminous sharp eye-preservation pass */}
-        {acceptExpand > 0.4 && (
-          <Img
-            src={staticFile(monoCross < 0.5 ? config.photos.monochromeA : config.photos.monochromeB)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: monoCross < 0.5 ? "50% 24%" : "50% 18%",
-              opacity: 0.42 * acceptExpand * (1 - Math.sin(monoCross * Math.PI)),
-              filter: "grayscale(1) contrast(1.15)",
-            }}
-          />
-        )}
-      </AbsoluteFill>
-
-      {/* Leica Optical Vignette & Scrim */}
-      <AbsoluteFill
-        style={{
-          opacity: endFade,
-          background:
-            "linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.06) 45%, rgba(0,0,0,0.72) 100%)",
+          background: `radial-gradient(ellipse 62% 55% at 50% 45%, rgba(255, 236, 204, ${((0.12 + peakGlow * 0.22) * (1 - loopOut)).toFixed(3)}) 0%, transparent 72%)`,
+          pointerEvents: "none",
         }}
       />
 
-      {/* PHASE 1: Authentic iOS 18 Frosted AirDrop Memory Sheet */}
-      {acceptExpand < 0.98 && (
-        <AbsoluteFill
+      {/* 3D Camera Stage — fades cleanly out at 296f so 30.00s -> 00.00s loops seamlessly! */}
+      <AbsoluteFill
+        style={{
+          opacity: 1 - loopOut,
+          transform: cameraTransform(
+            {
+              x: drift.x,
+              y: drift.y - loopOut * 36,
+              ry: camRy,
+              rz: drift.rz * 0.35,
+              scale: camScale,
+              perspective: 1850,
+            },
+            S
+          ),
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 34 * S,
+          paddingTop: 58 * S,
+        }}
+      >
+        {/* TOP CENTERPIECE: Overlapping Tactile Polaroid + iOS 26 Liquid Glass Keepsake Diptych */}
+        <div
           style={{
+            position: "relative",
+            width: 960 * S,
+            height: 540 * S,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            opacity: sheetIn * (1 - acceptExpand),
-            transform: `translateY(${(1 - sheetIn) * 65 * S}px) scale(${0.92 + 0.08 * sheetIn + acceptExpand * 0.16})`,
-            zIndex: 40,
           }}
         >
-          <AppleGlass
-            S={S}
-            radius={36}
-            blur={40}
-            tint="rgba(34, 34, 38, 0.72)"
-            borderAlpha={0.3}
+          {/* Left Card: Silver-Gelatin Editorial Polaroid with CAMOUFLAGED WATERMARK #3 on border! */}
+          <div
             style={{
-              width: 560 * S,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
+              position: "absolute",
+              left: 22 * S,
+              top: 24 * S,
+              zIndex: 2,
+              opacity: cardAIn,
+              transform: `translateY(${(1 - cardAIn) * 56 * S}px) rotate(${-4.5 + glideP * 1.8}deg) scale(${0.92 + 0.08 * cardAIn})`,
             }}
           >
-            {/* Header */}
-            <div style={{ padding: `${26 * S}px ${28 * S}px ${18 * S}px`, textAlign: "center" }}>
-              <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 26 * S, fontWeight: 700, color: "#FFFFFF" }}>
-                AirDrop
-              </div>
-              <div style={{ fontFamily: FONTS.sfText, fontSize: 19 * S, color: "rgba(255,255,255,0.78)", marginTop: 6 * S }}>
-                “{config.modelName}” would like to share a memory.
-              </div>
-              <div style={{ fontFamily: FONTS.editorialSerif, fontStyle: "italic", fontSize: 24 * S, color: config.accentGold, marginTop: 4 * S }}>
-                {config.lyrics.airdropLine}
-              </div>
-            </div>
+            <FramedMemoryCard
+              S={S}
+              src={config.photos.keepsakeA}
+              width={405}
+              height={495}
+              variant="polaroid"
+              caption="one kiss"
+              microTag={`${config.camouflagedTag} · 35mm`}
+              imgFilter="grayscale(0.35) contrast(1.06) brightness(1.02)"
+            />
+          </div>
 
-            {/* Preview Thumbnail */}
-            <div style={{ padding: `0 ${26 * S}px ${22 * S}px` }}>
-              <div style={{ width: "100%", height: 340 * S, borderRadius: 20 * S, overflow: "hidden", boxShadow: `0 ${12 * S}px ${32 * S}px rgba(0,0,0,0.45)` }}>
-                <Img
-                  src={staticFile(config.photos.airdropPreview)}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" }}
-                />
-              </div>
-            </div>
+          {/* Right Card: Sunlit iOS 26 Liquid Glass Portrait Frame */}
+          <div
+            style={{
+              position: "absolute",
+              right: 22 * S,
+              top: 8 * S,
+              zIndex: 3,
+              opacity: cardBIn,
+              transform: `translateY(${(1 - cardBIn) * 62 * S}px) rotate(${4.2 - glideP * 1.8}deg) scale(${0.92 + 0.08 * cardBIn})`,
+            }}
+          >
+            <FramedMemoryCard
+              S={S}
+              src={config.photos.keepsakeB}
+              width={410}
+              height={505}
+              variant="liquidGlass"
+              caption="Stillness · RAW"
+              microTag="f/1.2"
+              imgFilter="contrast(1.04) saturate(1.02)"
+            />
+          </div>
+        </div>
 
-            {/* Decline / Accept Action Bar */}
-            <div
-              style={{
-                display: "flex",
-                borderTop: `${1 * S}px solid rgba(255,255,255,0.16)`,
-                height: 74 * S,
-              }}
-            >
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontFamily: FONTS.sfText,
-                  fontSize: 22 * S,
-                  fontWeight: 500,
-                  color: "rgba(255,255,255,0.58)",
-                  borderRight: `${1 * S}px solid rgba(255,255,255,0.16)`,
-                }}
-              >
-                Decline
-              </div>
-              <div
-                style={{
-                  flex: 1,
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontFamily: FONTS.sfDisplay,
-                  fontSize: 22 * S,
-                  fontWeight: 700,
-                  color: "#0A84FF",
-                  background: `rgba(10, 132, 255, ${(0.22 * tapRipple).toFixed(3)})`,
-                }}
-              >
-                Accept
-              </div>
-            </div>
-          </AppleGlass>
-        </AbsoluteFill>
-      )}
-
-      {/* PHASE 2: Quiet Poetic Center-Lower Whisper ("you're the loss of my life") */}
-      {acceptExpand > 0.25 && (
+        {/* FLOATING iOS 26 LIQUID GLASS LYRIC RIBBON ("You and I go from one kiss / to gettin' married") */}
         <div
           style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 136 * S,
-            textAlign: "center",
-            opacity: monoQuoteIn * endFade,
-            transform: `translateY(${(1 - monoQuoteIn) * 18 * S}px)`,
-            fontFamily: FONTS.editorialSerif,
-            fontStyle: "italic",
-            fontSize: 64 * S,
-            fontWeight: 500,
-            color: "rgba(255, 252, 246, 0.94)",
-            letterSpacing: -0.8 * S,
-            textShadow: `0 ${6 * S}px ${28 * S}px rgba(0,0,0,0.75)`,
-            pointerEvents: "none",
+            opacity: line1In,
+            transform: `translateY(${(1 - line1In) * 34 * S}px)`,
           }}
         >
-          {config.lyrics.monochromeQuote}
+          <LiquidGlass
+            S={S}
+            radius={34}
+            blur={52}
+            siriAura={marriedAura > 0.25}
+            style={{
+              padding: `${24 * S}px ${52 * S}px`,
+              minWidth: 880 * S,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 6 * S,
+              textAlign: "center",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: FONTS.sfDisplay,
+                fontSize: 38 * S,
+                fontWeight: 700,
+                color: "#151A24",
+                letterSpacing: -0.9 * S,
+                lineHeight: 1.12,
+              }}
+            >
+              {config.lyrics.s6Line1}
+            </div>
+            <div
+              style={{
+                fontFamily: FONTS.editorialSerif,
+                fontStyle: "italic",
+                fontSize: 66 * S,
+                fontWeight: 600,
+                lineHeight: 1.02,
+                letterSpacing: -1.5 * S,
+                color: marriedAura > 0.25 ? "#2B4A8C" : "rgba(21, 26, 36, 0.36)",
+                opacity: 0.28 + line2In * 0.72,
+                transform: `translateY(${(1 - line2In) * 10 * S}px)`,
+                textShadow:
+                  marriedAura > 0.25
+                    ? `0 0 ${26 * S}px rgba(102, 146, 255, ${(marriedAura * 0.36).toFixed(3)})`
+                    : undefined,
+              }}
+            >
+              {config.lyrics.s6Line2}
+            </div>
+          </LiquidGlass>
         </div>
-      )}
-
-      {/* Minimalist Lower-Left Editorial Film Footer */}
-      <div
-        style={{
-          position: "absolute",
-          left: 48 * S,
-          bottom: 42 * S,
-          opacity: footerOpacity,
-          fontFamily: FONTS.sfText,
-          color: "rgba(255,255,255,0.9)",
-          lineHeight: 1.42,
-          textShadow: `0 ${2 * S}px ${14 * S}px rgba(0,0,0,0.75)`,
-        }}
-      >
-        <div style={{ fontSize: 23 * S, fontWeight: 700, letterSpacing: -0.2 * S }}>
-          {config.trackTitle}
-        </div>
-        <div style={{ fontSize: 18 * S, fontWeight: 500, opacity: 0.86 }}>
-          {config.artistName} × {config.modelName}
-        </div>
-        <div style={{ fontSize: 15 * S, fontWeight: 400, opacity: 0.66, letterSpacing: 0.3 * S }}>
-          {config.watermarkName}  •  {config.shortDate}
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/**
- * Scene 7: 100% STATIC Minimalist `dreemotion` Outro Watermark (ZERO zooming!)
- * Clean opacity fade in -> crisp static hold -> dissolve cleanly to #050608 for seamless loop!
- */
-export const Scene7LomlOutro: React.FC<{
-  config: LomlConfig;
-  duration: number;
-}> = ({ config, duration }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
-  const S = getScale(width, height);
-
-  const bgOpacity = easeRange(frame, [0, 24], [0, 1], CURVES.cinematicEase);
-  const textIn = easeRange(frame, [18, 36], [0, 1], CURVES.cinematicEase);
-  const textOut = easeRange(frame, [duration - 24, duration - 2], [1, 0], CURVES.cinematicEase);
-  const textOpacity = textIn * textOut;
-
-  return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: `rgba(5, 6, 8, ${bgOpacity.toFixed(3)})`,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          opacity: textOpacity,
-          fontFamily: FONTS.sfDisplay,
-          fontSize: 52 * S,
-          fontWeight: 600,
-          letterSpacing: 6 * S,
-          paddingLeft: 6 * S,
-          color: "#FFFFFF",
-          textShadow: `0 0 ${26 * S}px rgba(255,255,255,0.18)`,
-        }}
-      >
-        {config.watermarkName}
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

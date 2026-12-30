@@ -7,7 +7,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { LomlConfig, LOML_XOVER } from "./config";
+import { LomlConfig, LOML_MORPH } from "./config";
 import {
   appleSpring,
   cameraDrift,
@@ -17,17 +17,25 @@ import {
   FONTS,
 } from "../../lib/motion";
 import {
-  AppleGlass,
   AppleGlyph,
+  FramedMemoryCard,
   getScale,
-  MacWindow,
+  LiquidGlass,
 } from "../../components/AppleUI";
+import { AppleLiquidSilkWebGL } from "../../components/ThreeBackdrop";
 
 interface Scene4Props {
   config: LomlConfig;
   duration: number;
 }
 
+/**
+ * SCENE 4 (15.75s -> 20.25s): macOS M5 STAGE MANAGER + LIQUID GLASS LYRIC DECK
+ * Exact vocal cues:
+ * - 16.00s (f=15, peak 16.75s): "Never before" snaps cleanly into the Liquid Glass workspace
+ * - 18.50s (f=165, peak 19.75s): "and never since" illuminates with Apple Intelligence prism aura!
+ * - Camouflaged Watermark #2: subtle "M5 · dreemotion" tucked naturally in the macOS M5 menu bar!
+ */
 export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
   config,
   duration,
@@ -35,85 +43,112 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.65);
+  const drift = cameraDrift(frame, 0.55);
 
-  const coreDur = duration - LOML_XOVER;
-  const tExitStart = coreDur - 18;
+  const coreDur = duration - LOML_MORPH; // 270f = 4.50s
+  const tMorphOut = coreDur - 24;
 
-  const entryFade = easeRange(frame, [0, LOML_XOVER], [0, 1], CURVES.appleGlide);
-  const exitFade = easeRange(frame, [coreDur, duration], [1, 0], CURVES.appleGlide);
+  const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
+  const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
 
-  // Silky 3D pullback into macOS Sequoia Stage Manager -> whip-zoom into Scene 5 visionOS!
-  const entryP = easeRange(frame, [0, 30], [1, 0], CURVES.whipOut);
-  const orbitP = easeRange(frame, [24, tExitStart], [0, 1], CURVES.cinematicEase);
-  const exitP = easeRange(frame, [tExitStart, duration], [0, 1], CURVES.expoInOut);
+  // Catches Scene 3's horizontal glide smoothly from the right -> fans out into Scene 5's spatial ring!
+  const entryP = easeRange(frame, [0, 28], [1, 0], CURVES.whipOut);
+  const glideP = easeRange(frame, [20, tMorphOut], [0, 1], CURVES.cinematicEase);
+  const exitP = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
 
-  const camScale = 1.0 + entryP * 0.12 + orbitP * 0.08 + exitP * 0.42;
-  const camX = entryP * 180 - orbitP * 32 - exitP * 160;
-  const camRy = entryP * -10 + interpolate(orbitP, [0, 1], [3, -6]) - exitP * 10;
-  const camRx = interpolate(orbitP, [0, 1], [2, -1]) + exitP * 5;
-  const exitBlur = exitP * 10;
+  const camX = entryP * 240;
+  const camScale = 0.94 + (1 - entryP) * 0.06 + glideP * 0.05 + exitP * 0.24;
+  const camRy = entryP * -14 + interpolate(glideP, [0, 1], [3, -4]);
+  const camRx = exitP * 10;
+  const exitBlur = exitP * 8;
 
-  // Beat-synced Reminders check-offs + dramatic strikethrough on `"I'll never leave"` -> `"Never mind."`!
-  const check1 = appleSpring(frame, fps, 28, "snappy");
-  const check2 = appleSpring(frame, fps, 76, "snappy");
-  const strikeP = easeRange(frame, [126, 152], [0, 1], CURVES.expoInOut);
-  const punchIn = appleSpring(frame, fps, 156, "smooth");
+  // Exact vocal springs
+  const line1In = appleSpring(frame, fps, 14, "smooth");
+  const line2In = appleSpring(frame, fps, 162, "smooth");
+  const line2Aura = easeRange(frame, [165, 205], [0, 1], CURVES.expoInOut);
 
-  // 3 Quick Look preview cards fan open in 3D depth on the right
-  const fanP = easeRange(frame, [32, 130], [0, 1], CURVES.appleGlide);
-
-  const stackImgs = config.photos.stageStack;
+  const card1In = appleSpring(frame, fps, 18, "smooth");
+  const card2In = appleSpring(frame, fps, 36, "smooth");
+  const card3In = appleSpring(frame, fps, 54, "smooth");
+  const cardSprings = [card1In, card2In, card3In];
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#0E0E11",
+        backgroundColor: "#D6DFEE",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
-      {/* Warm Dusk macOS Sequoia Wallpaper (ivory/slate/ember tones matching TTPD!) */}
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(ellipse 68% 60% at 22% 24%, #3D332D 0%, transparent 62%), radial-gradient(ellipse 60% 60% at 82% 28%, #594437 0%, transparent 58%), radial-gradient(ellipse 75% 60% at 50% 85%, #1E1C24 0%, transparent 68%), linear-gradient(145deg, #0E0E12 0%, #1C191A 52%, #111015 100%)",
-        }}
+      {/* Authentic macOS Sequoia / M5 Pearl-Indigo Liquid Silk Wallpaper */}
+      <AppleLiquidSilkWebGL
+        palette={["#CFD8EC", "#E5EAF5", "#B8C7E4", "#F8ECE6"]}
+        timeOffset={2.6}
       />
 
-      {/* Authentic macOS Top Menu Bar */}
+      {/* Top macOS M5 Frosted Glass Menu Bar (Leaves clean center room for MacM5DynamicIsland!) */}
       <div
         style={{
           position: "absolute",
           top: 0,
           left: 0,
           right: 0,
-          height: 36 * S,
-          background: "rgba(18, 17, 20, 0.56)",
-          backdropFilter: `blur(${24 * S}px)`,
-          borderBottom: `${1 * S}px solid rgba(255,255,255,0.08)`,
+          height: 44 * S,
+          padding: `0 ${28 * S}px`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `0 ${22 * S}px`,
-          fontFamily: FONTS.sfText,
-          fontSize: 14 * S,
-          fontWeight: 600,
-          color: "rgba(255,255,255,0.88)",
-          zIndex: 50,
+          background: "rgba(255, 255, 255, 0.34)",
+          backdropFilter: `blur(${28 * S}px) saturate(190%)`,
+          WebkitBackdropFilter: `blur(${28 * S}px) saturate(190%)`,
+          borderBottom: `${1 * S}px solid rgba(255, 255, 255, 0.55)`,
+          zIndex: 10,
+          opacity: 1 - exitP * 0.85,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 * S }}>
-          <AppleGlyph size={16 * S} color="#FFFFFF" />
-          <span style={{ fontWeight: 700 }}>Reminders</span>
-          <span style={{ opacity: 0.72, fontWeight: 500 }}>File</span>
-          <span style={{ opacity: 0.72, fontWeight: 500 }}>Edit</span>
-          <span style={{ opacity: 0.72, fontWeight: 500 }}>View</span>
-          <span style={{ opacity: 0.72, fontWeight: 500 }}>Window</span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20 * S,
+            fontFamily: FONTS.sfText,
+            fontSize: 14 * S,
+            fontWeight: 600,
+            color: "rgba(18, 22, 34, 0.82)",
+          }}
+        >
+          <AppleGlyph size={16 * S} color="rgba(18, 22, 34, 0.86)" />
+          <span style={{ fontWeight: 700 }}>Stage Manager</span>
+          <span style={{ opacity: 0.65 }}>File</span>
+          <span style={{ opacity: 0.65 }}>Edit</span>
+          <span style={{ opacity: 0.65 }}>Window</span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 * S, opacity: 0.85 }}>
-          <span>Stage Manager</span>
-          <span>Wed {config.shortDate}  11:59 PM</span>
+
+        {/* CAMOUFLAGED WATERMARK #2: Native macOS M5 Menu Bar Status Cluster */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 16 * S,
+            fontFamily: FONTS.sfText,
+            fontSize: 13.5 * S,
+            fontWeight: 600,
+            color: "rgba(18, 22, 34, 0.68)",
+          }}
+        >
+          <span
+            style={{
+              padding: `${2.5 * S}px ${10 * S}px`,
+              borderRadius: 999 * S,
+              background: "rgba(255,255,255,0.48)",
+              border: `${1 * S}px solid rgba(255,255,255,0.75)`,
+              letterSpacing: 0.3 * S,
+            }}
+          >
+            M5 · {config.camouflagedTag}
+          </span>
+          <span>{config.shortDate}</span>
+          <span>11:59 PM</span>
         </div>
       </div>
 
@@ -126,299 +161,208 @@ export const Scene4StageManagerReminders: React.FC<Scene4Props> = ({
               y: drift.y,
               rx: camRx,
               ry: camRy,
-              rz: drift.rz * 0.5,
+              rz: drift.rz * 0.4,
               scale: camScale,
               perspective: 1850,
             },
             S
           ),
           filter: exitBlur > 0.2 ? `blur(${exitBlur * S}px)` : undefined,
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: `${92 * S}px ${52 * S}px ${52 * S}px`,
+          gap: 32 * S,
         }}
       >
-        {/* LEFT RAIL: Authentic macOS Sequoia Stage Manager Angled Glass Window Stack! */}
+        {/* LEFT RAIL: Authentic macOS Stage Manager 3D Angled Window Previews */}
         <div
           style={{
-            position: "absolute",
-            left: 34 * S,
-            top: 148 * S,
+            width: 175 * S,
             display: "flex",
             flexDirection: "column",
-            gap: 28 * S,
-            zIndex: 25,
+            gap: 24 * S,
+            transform: `perspective(${1200 * S}px) rotateY(22deg) translateX(${-exitP * 140 * S}px)`,
+            opacity: 1 - exitP * 0.9,
           }}
         >
-          {stackImgs.map((src, i) => (
-            <div
-              key={i}
+          {[config.photos.stageCards[0], config.photos.stageCards[2]].map((src, idx) => (
+            <LiquidGlass
+              key={src}
+              S={S}
+              radius={20}
+              blur={30}
               style={{
-                width: 175 * S,
-                height: 158 * S,
-                borderRadius: 16 * S,
-                overflow: "hidden",
-                border: `${1.2 * S}px solid rgba(255,255,255,0.24)`,
-                boxShadow: `0 ${20 * S}px ${48 * S}px rgba(0,0,0,0.52)`,
-                transform: `perspective(${900 * S}px) rotateY(22deg) scale(${0.96 + 0.04 * fanP})`,
-                position: "relative",
+                padding: 8 * S,
+                height: 185 * S,
+                display: "flex",
+                flexDirection: "column",
+                gap: 6 * S,
               }}
             >
-              <Img
-                src={staticFile(src)}
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%" }}
-              />
-              {/* Tiny macOS traffic lights */}
-              <div style={{ position: "absolute", top: 8 * S, left: 10 * S, display: "flex", gap: 4 * S }}>
+              <div style={{ display: "flex", gap: 4 * S, paddingLeft: 4 * S }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
                   <div key={c} style={{ width: 6 * S, height: 6 * S, borderRadius: "50%", background: c }} />
                 ))}
               </div>
-            </div>
+              <div style={{ flex: 1, borderRadius: 12 * S, overflow: "hidden" }}>
+                <Img
+                  src={staticFile(src)}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%" }}
+                />
+              </div>
+              <div style={{ fontFamily: FONTS.sfText, fontSize: 10.5 * S, fontWeight: 600, color: "rgba(18,22,34,0.58)", paddingLeft: 4 * S }}>
+                {idx === 0 ? "Archive · 01" : "Contact Sheet"}
+              </div>
+            </LiquidGlass>
           ))}
         </div>
 
-        {/* CENTER-LEFT HERO: Authentic Dark-Mode Apple Reminders Window with Poetic Strikethrough! */}
+        {/* CENTER: Floating Liquid Glass Lyric & Apple Intelligence Deck */}
         <div
           style={{
-            position: "absolute",
-            left: 254 * S,
-            top: 144 * S,
-            zIndex: 30,
+            flex: 1.05,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 22 * S,
+            transform: `translateY(${exitP * 75 * S}px)`,
+            opacity: 1 - exitP * 0.9,
           }}
         >
-          <MacWindow S={S} title="Reminders — loml" dark width={610} height={740} titlebarHeight={40}>
+          <LiquidGlass
+            S={S}
+            radius={34}
+            blur={52}
+            siriAura={line2Aura > 0.25}
+            style={{
+              padding: `${38 * S}px ${42 * S}px`,
+              display: "flex",
+              flexDirection: "column",
+              gap: 24 * S,
+            }}
+          >
+            {/* Header Strip */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 * S }}>
+                <div
+                  style={{
+                    width: 10 * S,
+                    height: 10 * S,
+                    borderRadius: "50%",
+                    background: line2Aura > 0.25 ? "#9D7BFF" : config.accentBlue,
+                    boxShadow: `0 0 ${12 * S}px ${line2Aura > 0.25 ? "rgba(157,123,255,0.8)" : "rgba(10,132,255,0.6)"}`,
+                  }}
+                />
+                <span
+                  style={{
+                    fontFamily: FONTS.sfText,
+                    fontSize: 13 * S,
+                    fontWeight: 700,
+                    letterSpacing: 1.1 * S,
+                    color: "rgba(20, 26, 38, 0.56)",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Apple Intelligence · Memory Cue
+                </span>
+              </div>
+              <span style={{ fontFamily: FONTS.sfText, fontSize: 13 * S, fontWeight: 600, color: "rgba(20, 26, 38, 0.44)" }}>
+                00:16
+              </span>
+            </div>
+
+            {/* Line 1 (16.00s): "Never before" */}
             <div
               style={{
-                width: "100%",
-                height: "100%",
-                background: "#161618",
-                padding: `${32 * S}px ${36 * S}px`,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
+                fontFamily: FONTS.sfDisplay,
+                fontSize: 64 * S,
+                fontWeight: 700,
+                color: "#121722",
+                letterSpacing: -1.8 * S,
+                lineHeight: 1.02,
+                opacity: line1In,
+                transform: `translateY(${(1 - line1In) * 28 * S}px)`,
               }}
             >
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 28 * S }}>
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 44 * S, fontWeight: 800, color: config.accentGold, letterSpacing: -1.1 * S }}>
-                    Memories
-                  </div>
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 38 * S, fontWeight: 700, color: "rgba(255,255,255,0.28)" }}>
-                    03
-                  </div>
-                </div>
+              {config.lyrics.s4Line1}
+            </div>
 
-                {/* Reminder Row 1 */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 18 * S,
-                    padding: `${20 * S}px 0`,
-                    borderBottom: `${1 * S}px solid rgba(255,255,255,0.1)`,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 32 * S,
-                      height: 32 * S,
-                      borderRadius: "50%",
-                      border: `${2 * S}px solid ${check1 > 0.5 ? config.accentGold : "rgba(255,255,255,0.34)"}`,
-                      background: check1 > 0.5 ? config.accentGold : "transparent",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                      marginTop: 4 * S,
-                      transform: `scale(${0.85 + 0.15 * check1})`,
-                    }}
-                  >
-                    {check1 > 0.5 && (
-                      <svg width={18 * S} height={18 * S} viewBox="0 0 24 24" fill="none" stroke="#141416" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </div>
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 27 * S, fontWeight: 600, color: check1 > 0.5 ? "rgba(255,255,255,0.52)" : "#FFFFFF", lineHeight: 1.25 }}>
-                    {config.lyrics.reminderItem1}
-                  </div>
-                </div>
+            {/* Divider Hairline */}
+            <div style={{ height: 1 * S, background: "rgba(20, 26, 38, 0.10)" }} />
 
-                {/* Reminder Row 2 */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 18 * S,
-                    padding: `${20 * S}px 0`,
-                    borderBottom: `${1 * S}px solid rgba(255,255,255,0.1)`,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 32 * S,
-                      height: 32 * S,
-                      borderRadius: "50%",
-                      border: `${2 * S}px solid ${check2 > 0.5 ? config.accentGold : "rgba(255,255,255,0.34)"}`,
-                      background: check2 > 0.5 ? config.accentGold : "transparent",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                      marginTop: 4 * S,
-                      transform: `scale(${0.85 + 0.15 * check2})`,
-                    }}
-                  >
-                    {check2 > 0.5 && (
-                      <svg width={18 * S} height={18 * S} viewBox="0 0 24 24" fill="none" stroke="#141416" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                  </div>
-                  <div style={{ fontFamily: FONTS.sfDisplay, fontSize: 27 * S, fontWeight: 600, color: check2 > 0.5 ? "rgba(255,255,255,0.52)" : "#FFFFFF", lineHeight: 1.25 }}>
-                    {config.lyrics.reminderItem2}
-                  </div>
-                </div>
-
-                {/* Reminder Row 3: DRAMATIC STRIKETHROUGH `"I'll never leave"` -> `"Never mind."` */}
-                <div style={{ padding: `${28 * S}px 0` }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 18 * S }}>
-                    <div
-                      style={{
-                        width: 32 * S,
-                        height: 32 * S,
-                        borderRadius: "50%",
-                        border: `${2 * S}px solid ${strikeP > 0.3 ? config.accentEmber : "rgba(255,255,255,0.38)"}`,
-                        background: strikeP > 0.3 ? config.accentEmber : "transparent",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {strikeP > 0.3 && (
-                        <svg width={16 * S} height={16 * S} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round">
-                          <line x1="6" y1="6" x2="18" y2="18" />
-                          <line x1="18" y1="6" x2="6" y2="18" />
-                        </svg>
-                      )}
-                    </div>
-
-                    <div style={{ position: "relative", display: "inline-block" }}>
-                      <span
-                        style={{
-                          fontFamily: FONTS.sfDisplay,
-                          fontSize: 38 * S,
-                          fontWeight: 700,
-                          color: `rgba(255, 255, 255, ${1 - strikeP * 0.58})`,
-                          letterSpacing: -0.6 * S,
-                        }}
-                      >
-                        {config.lyrics.reminderStrikethrough}
-                      </span>
-                      {/* Animated Ember Strikethrough Line */}
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: -4 * S,
-                          top: "54%",
-                          height: 4 * S,
-                          width: `calc(${strikeP * 100}% + ${8 * S}px)`,
-                          background: config.accentEmber,
-                          borderRadius: 4 * S,
-                          boxShadow: `0 0 ${14 * S}px rgba(217,107,56,0.65)`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Punchline `"Never mind."` emerges cleanly below */}
-                  <div
-                    style={{
-                      marginLeft: 50 * S,
-                      marginTop: 18 * S,
-                      fontFamily: FONTS.editorialSerif,
-                      fontStyle: "italic",
-                      fontSize: 78 * S,
-                      fontWeight: 600,
-                      color: "#F5EFE6",
-                      letterSpacing: -1.8 * S,
-                      lineHeight: 1.0,
-                      opacity: punchIn,
-                      transform: `translateY(${(1 - punchIn) * 26 * S}px)`,
-                    }}
-                  >
-                    {config.lyrics.reminderPunchline}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ fontFamily: FONTS.sfText, fontSize: 15 * S, color: "rgba(255,255,255,0.4)", borderTop: `${1 * S}px solid rgba(255,255,255,0.08)`, paddingTop: 14 * S }}>
-                iCloud Synced · {config.dateStamp}
+            {/* Line 2 (18.50s): "and never since" */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 16 * S,
+                opacity: line2In,
+                transform: `translateY(${(1 - line2In) * 26 * S}px)`,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: FONTS.editorialSerif,
+                  fontStyle: "italic",
+                  fontSize: 72 * S,
+                  fontWeight: 600,
+                  letterSpacing: -1.6 * S,
+                  lineHeight: 1.02,
+                  color: line2Aura > 0.3 ? "#3B3782" : "#121722",
+                  textShadow:
+                    line2Aura > 0.3
+                      ? `0 0 ${28 * S}px rgba(138, 114, 255, ${(line2Aura * 0.42).toFixed(3)})`
+                      : undefined,
+                }}
+              >
+                {config.lyrics.s4Line2}
               </div>
             </div>
-          </MacWindow>
+          </LiquidGlass>
         </div>
 
-        {/* RIGHT: 3D Fanning macOS Quick Look Portrait Windows */}
+        {/* RIGHT: 3D Fanned Tactile Framed Memory Cards -> Expand outward into Scene 5's Spatial Ring! */}
         <div
           style={{
-            position: "absolute",
-            right: 54 * S,
-            top: 196 * S,
-            width: 480 * S,
-            height: 640 * S,
-            transformStyle: "preserve-3d",
-            zIndex: 28,
+            flex: 0.92,
+            position: "relative",
+            height: 580 * S,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          {stackImgs.map((src, idx) => {
-            const offset = idx - 1; // -1, 0, +1
-            const rotZ = offset * (4 + fanP * 6.5);
-            const tx = offset * (14 + fanP * 26);
-            const ty = offset * (12 + fanP * 18);
-            const tz = idx * 35;
+          {config.photos.stageCards.map((src, i) => {
+            const sp = cardSprings[i];
+            const baseRot = (i - 1) * 8.5;
+            const baseX = (i - 1) * 56;
+            const baseY = Math.abs(i - 1) * 22;
+            // On exit morph, cards fan smoothly wider horizontally to bridge into Scene 5's 5-card ring!
+            const fanX = baseX + (i - 1) * exitP * 195;
+            const fanRot = baseRot * (1 - exitP * 0.6);
+            const cardScale = 0.88 + 0.12 * sp + (i === 1 ? exitP * 0.08 : 0);
 
             return (
               <div
-                key={idx}
+                key={src}
                 style={{
                   position: "absolute",
-                  left: 36 * S,
-                  top: 30 * S,
-                  width: 410 * S,
-                  height: 520 * S,
-                  transform: `translate3d(${tx * S}px, ${ty * S}px, ${tz * S}px) rotateZ(${rotZ}deg)`,
+                  zIndex: i === 1 ? 3 : i === 2 ? 2 : 1,
+                  opacity: sp,
+                  transform: `translate3d(${fanX * S}px, ${(baseY + (1 - sp) * 65) * S}px, 0) rotate(${fanRot}deg) scale(${cardScale})`,
                 }}
               >
-                <AppleGlass
+                <FramedMemoryCard
                   S={S}
-                  radius={22}
-                  blur={26}
-                  tint="rgba(26, 25, 28, 0.72)"
-                  borderAlpha={0.28}
-                  style={{ width: "100%", height: "100%", padding: 12 * S, display: "flex", flexDirection: "column" }}
-                >
-                  <div style={{ flex: 1, borderRadius: 14 * S, overflow: "hidden" }}>
-                    <Img
-                      src={staticFile(src)}
-                      style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 18%" }}
-                    />
-                  </div>
-                  <div
-                    style={{
-                      height: 30 * S,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: `0 ${6 * S}px`,
-                      fontFamily: FONTS.sfText,
-                      fontSize: 13 * S,
-                      color: "rgba(255,255,255,0.68)",
-                    }}
-                  >
-                    <span>IMG_123{idx}.HEIC</span>
-                    <span>Quick Look</span>
-                  </div>
-                </AppleGlass>
+                  src={src}
+                  width={295}
+                  height={395}
+                  variant={i === 1 ? "liquidGlass" : "polaroid"}
+                  caption={i === 0 ? "Still · 09" : i === 1 ? "Focus · M5" : "Grain · 16"}
+                  microTag={i === 1 ? "RAW" : "35mm"}
+                />
               </div>
             );
           })}

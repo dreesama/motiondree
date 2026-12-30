@@ -448,6 +448,323 @@ export const CinemaPolishOverlay: React.FC<{
 };
 
 /**
+ * Authentic iOS 26 / macOS M5 Liquid Glass Material
+ * Multi-layered refractive glass with luminous caustic top/left specular rim & deep elevation shadow.
+ */
+export const LiquidGlass: React.FC<{
+  S: number;
+  radius?: number;
+  blur?: number;
+  dark?: boolean;
+  siriAura?: boolean;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}> = ({
+  S,
+  radius = 30,
+  blur = 46,
+  dark = false,
+  siriAura = false,
+  style,
+  children,
+}) => (
+  <div
+    style={{
+      position: "relative",
+      borderRadius: radius * S,
+      background: dark
+        ? "linear-gradient(148deg, rgba(255,255,255,0.18) 0%, rgba(44,46,56,0.52) 45%, rgba(18,20,26,0.68) 100%)"
+        : "linear-gradient(148deg, rgba(255,255,255,0.66) 0%, rgba(242,246,252,0.40) 48%, rgba(226,234,246,0.34) 100%)",
+      backdropFilter: `blur(${blur * S}px) saturate(215%)`,
+      WebkitBackdropFilter: `blur(${blur * S}px) saturate(215%)`,
+      border: `${Math.max(1, 1.5 * S)}px solid ${
+        siriAura
+          ? "rgba(255, 226, 196, 0.62)"
+          : dark
+          ? "rgba(255, 255, 255, 0.30)"
+          : "rgba(255, 255, 255, 0.78)"
+      }`,
+      boxShadow: siriAura
+        ? `0 ${26 * S}px ${75 * S}px rgba(0, 0, 0, 0.36), 0 0 ${36 * S}px rgba(186, 148, 255, 0.32), 0 0 ${18 * S}px rgba(255, 196, 146, 0.28), inset 0 ${1.5 * S}px 0 rgba(255, 255, 255, 0.72)`
+        : `0 ${28 * S}px ${76 * S}px rgba(12, 18, 32, ${dark ? 0.44 : 0.18}), inset 0 ${1.5 * S}px ${1 * S}px rgba(255, 255, 255, ${dark ? 0.44 : 0.85}), inset 0 ${-1 * S}px 0 rgba(255, 255, 255, 0.22)`,
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);
+
+/**
+ * Latest MacBook Pro M5 Dynamic Island / Liquid-Glass Live Activity Notch
+ * Physically morphs smoothly in width & height via `expand` (0 = sleek notch pill, 1 = expanded Live Activity)
+ */
+export const MacM5DynamicIsland: React.FC<{
+  S: number;
+  albumSrc: string;
+  trackTitle: string;
+  artistName: string;
+  statusTag?: string;
+  expand?: number; // 0..1
+  accent?: string;
+}> = ({
+  S,
+  albumSrc,
+  trackTitle,
+  artistName,
+  statusTag = "M5 · LIVE",
+  expand = 0,
+  accent = "#E6B86A",
+}) => {
+  const w = 360 + expand * 190;
+  const h = 64 + expand * 38;
+  return (
+    <div
+      style={{
+        width: w * S,
+        height: h * S,
+        borderRadius: (36 + expand * 8) * S,
+        background: "linear-gradient(180deg, #0D0E12 0%, #050507 100%)",
+        border: `${1.4 * S}px solid rgba(255, 255, 255, 0.22)`,
+        boxShadow: `0 ${20 * S}px ${56 * S}px rgba(0,0,0,0.48), 0 0 ${26 * S}px rgba(164, 146, 255, ${0.18 + expand * 0.24}), inset 0 ${1 * S}px 0 rgba(255,255,255,0.28)`,
+        padding: `0 ${(20 + expand * 8) * S}px 0 ${(12 + expand * 6) * S}px`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 14 * S,
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 14 * S, minWidth: 0 }}>
+        <div
+          style={{
+            width: (42 + expand * 20) * S,
+            height: (42 + expand * 20) * S,
+            borderRadius: (10 + expand * 5) * S,
+            overflow: "hidden",
+            flexShrink: 0,
+            boxShadow: `0 ${6 * S}px ${16 * S}px rgba(0,0,0,0.45)`,
+          }}
+        >
+          <Img src={staticFile(albumSrc)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 * S }}>
+            <span
+              style={{
+                fontFamily: FONTS.sfDisplay,
+                fontSize: (18 + expand * 5) * S,
+                fontWeight: 700,
+                color: "#FFFFFF",
+                letterSpacing: -0.3 * S,
+              }}
+            >
+              {trackTitle}
+            </span>
+            {expand > 0.35 && (
+              <span
+                style={{
+                  fontFamily: FONTS.sfText,
+                  fontSize: 11 * S,
+                  fontWeight: 700,
+                  letterSpacing: 1.1 * S,
+                  padding: `${2 * S}px ${8 * S}px`,
+                  borderRadius: 999 * S,
+                  background: "rgba(255,255,255,0.12)",
+                  color: "rgba(255,255,255,0.8)",
+                }}
+              >
+                {statusTag}
+              </span>
+            )}
+          </div>
+          <div
+            style={{
+              fontFamily: FONTS.sfText,
+              fontSize: (14 + expand * 3) * S,
+              fontWeight: 500,
+              color: "rgba(255,255,255,0.62)",
+              marginTop: 1 * S,
+            }}
+          >
+            {artistName}
+          </div>
+        </div>
+      </div>
+      <AudioEqualizer S={S} color={accent} size={22 + expand * 8} />
+    </div>
+  );
+};
+
+/**
+ * Tactile Framed Photo Card (Polaroid OR iOS 26 Liquid Glass Frame)
+ * Ensures subjects ALWAYS live inside an intentional artful frame (never raw full-bleed faces!)
+ */
+export const FramedMemoryCard: React.FC<{
+  S: number;
+  src: string;
+  width: number;
+  height: number;
+  variant?: "polaroid" | "liquidGlass";
+  caption?: string;
+  microTag?: string;
+  imgPos?: string;
+  imgFilter?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}> = ({
+  S,
+  src,
+  width,
+  height,
+  variant = "polaroid",
+  caption,
+  microTag,
+  imgPos = "50% 20%",
+  imgFilter = "contrast(1.04) saturate(0.98)",
+  style,
+  children,
+}) => {
+  if (variant === "liquidGlass") {
+    return (
+      <LiquidGlass
+        S={S}
+        radius={28}
+        blur={42}
+        style={{
+          width: width * S,
+          height: height * S,
+          padding: 12 * S,
+          display: "flex",
+          flexDirection: "column",
+          ...style,
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            borderRadius: 19 * S,
+            overflow: "hidden",
+            position: "relative",
+            background: "#16181E",
+          }}
+        >
+          <Img
+            src={staticFile(src)}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: imgPos,
+              filter: imgFilter,
+            }}
+          />
+          {children}
+        </div>
+        {(caption || microTag) && (
+          <div
+            style={{
+              height: 34 * S,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: `0 ${8 * S}px`,
+              fontFamily: FONTS.sfText,
+              fontSize: 13 * S,
+              fontWeight: 600,
+              color: "rgba(18, 22, 32, 0.72)",
+            }}
+          >
+            <span>{caption ?? ""}</span>
+            <span style={{ opacity: 0.45, fontSize: 11 * S, letterSpacing: 0.6 * S }}>
+              {microTag ?? ""}
+            </span>
+          </div>
+        )}
+      </LiquidGlass>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        width: width * S,
+        height: height * S,
+        background: "linear-gradient(180deg, #FCFBF8 0%, #F4F1EA 100%)",
+        padding: `${15 * S}px ${15 * S}px ${48 * S}px ${15 * S}px`,
+        borderRadius: 10 * S,
+        border: `${1 * S}px solid rgba(255,255,255,0.92)`,
+        boxShadow: `0 ${30 * S}px ${75 * S}px rgba(10, 16, 28, 0.30), 0 ${6 * S}px ${18 * S}px rgba(10, 16, 28, 0.14)`,
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          flex: 1,
+          borderRadius: 4 * S,
+          overflow: "hidden",
+          position: "relative",
+          background: "#1B1B1F",
+        }}
+      >
+        <Img
+          src={staticFile(src)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: imgPos,
+            filter: imgFilter,
+          }}
+        />
+        {children}
+      </div>
+      {(caption || microTag) && (
+        <div
+          style={{
+            position: "absolute",
+            left: 18 * S,
+            right: 18 * S,
+            bottom: 13 * S,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: FONTS.editorialSerif,
+              fontStyle: "italic",
+              fontSize: 20 * S,
+              fontWeight: 600,
+              color: "rgba(24, 24, 28, 0.78)",
+            }}
+          >
+            {caption ?? ""}
+          </span>
+          {microTag && (
+            <span
+              style={{
+                fontFamily: FONTS.sfText,
+                fontSize: 10.5 * S,
+                fontWeight: 600,
+                letterSpacing: 1.1 * S,
+                color: "rgba(24, 24, 28, 0.32)",
+                textTransform: "uppercase",
+              }}
+            >
+              {microTag}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
  * Authentic iPhone 16 Pro Dynamic Island Live Audio Pill
  */
 export const DynamicIslandPill: React.FC<{

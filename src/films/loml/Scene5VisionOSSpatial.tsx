@@ -1,13 +1,11 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Img,
   interpolate,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { LomlConfig, LOML_XOVER } from "./config";
+import { LomlConfig, LOML_MORPH } from "./config";
 import {
   appleSpring,
   cameraDrift,
@@ -17,9 +15,10 @@ import {
   FONTS,
 } from "../../lib/motion";
 import {
+  FramedMemoryCard,
   getScale,
   IosFocusBracket,
-  VisionOSGlassPanel,
+  LiquidGlass,
 } from "../../components/AppleUI";
 import { StarlightWebGLStage } from "../../components/ThreeBackdrop";
 
@@ -28,6 +27,14 @@ interface Scene5Props {
   duration: number;
 }
 
+/**
+ * SCENE 5 (20.25s -> 25.00s): visionOS SPATIAL LIQUID GLASS RING + CHORUS SWELL
+ * Exact vocal cues:
+ * - 20.50s (f=15, HUGE CHORUS SWELL RMS 0.123 -> 0.278): "If you know it in one glimpse," enters!
+ * - 21.00s (f=45): Yellow iOS Autofocus bracket locks onto the hero framed memory card!
+ * - 23.25s -> 24.25s (f=180 -> 240, MAX PEAK 0.300): "it's legendary" erupts with champagne-gold prism bloom!
+ * - Zero subject name text anywhere; 100% framed Liquid Glass portraits!
+ */
 export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
   config,
   duration,
@@ -35,47 +42,49 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.75);
+  const drift = cameraDrift(frame, 0.55);
 
-  const coreDur = duration - LOML_XOVER;
-  const tExitStart = coreDur - 18;
+  const coreDur = duration - LOML_MORPH; // 285f = 4.75s
+  const tMorphOut = coreDur - 24;
 
-  const entryFade = easeRange(frame, [0, LOML_XOVER], [0, 1], CURVES.appleGlide);
-  const exitFade = easeRange(frame, [coreDur, duration], [1, 0], CURVES.appleGlide);
+  const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
+  const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
 
-  // Smooth visionOS spatial arc glide across 5 curved glass portrait panes
-  const entryP = easeRange(frame, [0, 32], [1, 0], CURVES.whipOut);
-  const carouselShift = easeRange(frame, [10, coreDur - 10], [-0.45, 0.45], CURVES.cinematicEase);
-  const exitP = easeRange(frame, [tExitStart, duration], [0, 1], CURVES.expoInOut);
+  // Catches Scene 4's wide spatial pull-in -> glides smoothly -> isolates center card into Scene 6!
+  const entryP = easeRange(frame, [0, 28], [1, 0], CURVES.whipOut);
+  const orbitP = easeRange(frame, [0, duration], [0, 1], CURVES.cinematicEase);
+  const exitP = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
 
-  const camScale = 0.96 + (1 - entryP) * 0.06 + exitP * 0.34;
-  const camRx = entryP * -5 + exitP * 4;
-  const exitBlur = exitP * 9;
+  // Exact vocal timing
+  const leadIn = appleSpring(frame, fps, 14, "smooth");
+  const focusLock = appleSpring(frame, fps, 45, "snappy");
+  const legendaryBloom = easeRange(frame, [174, 224], [0, 1], CURVES.expoInOut);
 
-  // iOS Camera yellow AF Focus Bracket snaps cleanly onto the center portrait's eyes!
-  const focusIn = appleSpring(frame, fps, 68, "snappy");
-  const focusScale = interpolate(focusIn, [0, 1], [1.48, 1.0]);
-  const focusPulse = 1 + 0.04 * Math.sin(frame * 0.25);
-
-  // Warm ember-gold pill highlight sweeping across "engulfed in fire"!
-  const fireHighlight = easeRange(frame, [74, 114], [0, 1], CURVES.expoInOut);
-  const subFade = appleSpring(frame, fps, 138, "smooth");
-
-  const photos = config.photos.spatialCarousel;
+  const camScale = 0.92 + (1 - entryP) * 0.08 + legendaryBloom * 0.05 + exitP * 0.08;
+  const camRy = interpolate(orbitP, [0, 1], [-6, 6]);
+  const exitBlur = exitP * 6;
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#110F10",
+        backgroundColor: "#182136",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
-      {/* Glowing Ember & Starlight Three.js WebGL Stage */}
+      {/* Luminous Twilight-Sapphire & Champagne Apple Liquid Silk + Starlight Bokeh */}
       <StarlightWebGLStage
-        palette={["#2B1C16", "#5E3726", "#121014", "#8A5334"]}
-        emberTint="#FFCC80"
-        timeOffset={3.2}
+        palette={["#182136", "#3E4F76", "#8B7D9E", "#FFE4BD"]}
+        emberTint="#FFE7BD"
+        timeOffset={4.1}
+      />
+
+      {/* Radiant Champagne Chorus Bloom on "it's legendary" (23.25s -> 24.25s peak!) */}
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 226, 174, ${(0.08 + legendaryBloom * 0.28).toFixed(3)}) 0%, transparent 72%)`,
+          pointerEvents: "none",
+        }}
       />
 
       <AbsoluteFill
@@ -84,8 +93,8 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
             {
               x: drift.x,
               y: drift.y,
-              rx: camRx,
-              rz: drift.rz * 0.55,
+              ry: camRy,
+              rz: drift.rz * 0.35,
               scale: camScale,
               perspective: 1850,
             },
@@ -94,206 +103,168 @@ export const Scene5VisionOSSpatial: React.FC<Scene5Props> = ({
           filter: exitBlur > 0.2 ? `blur(${exitBlur * S}px)` : undefined,
         }}
       >
-        {/* Top Minimal visionOS Spatial Environment Pill */}
+        {/* Subtle visionOS Spatial Indicator Pill (generous breathing room below expanded M5 Dynamic Island!) */}
         <div
           style={{
             position: "absolute",
-            top: 46 * S,
+            top: 148 * S,
             left: "50%",
             transform: "translateX(-50%)",
-            zIndex: 40,
+            opacity: (1 - entryP * 0.6) * (1 - exitP),
           }}
         >
-          <VisionOSGlassPanel
+          <LiquidGlass
             S={S}
             radius={999}
+            blur={32}
+            dark
             style={{
-              padding: `${10 * S}px ${26 * S}px`,
+              padding: `${8 * S}px ${22 * S}px`,
               display: "flex",
               alignItems: "center",
-              gap: 14 * S,
+              gap: 10 * S,
               fontFamily: FONTS.sfText,
-              fontSize: 16 * S,
+              fontSize: 13.5 * S,
               fontWeight: 600,
               color: "rgba(255,255,255,0.88)",
+              letterSpacing: 0.6 * S,
             }}
           >
-            <div style={{ width: 9 * S, height: 9 * S, borderRadius: "50%", background: config.accentGold }} />
-            <span>Spatial Memories  •  {config.modelName}</span>
-          </VisionOSGlassPanel>
+            <div style={{ width: 8 * S, height: 8 * S, borderRadius: "50%", background: "#FFE4B5", boxShadow: `0 0 ${10 * S}px #FFE4B5` }} />
+            <span>Spatial Memories • 05</span>
+          </LiquidGlass>
         </div>
 
-        {/* 5 CURVED VISIONOS FLOATING SPATIAL GLASS PORTRAIT PANES */}
+        {/* 5-CARD CURVED 3D VISIONOS LIQUID GLASS ORBITAL RING */}
         <div
           style={{
             position: "absolute",
-            left: "50%",
-            top: "43%",
-            width: 0,
-            height: 0,
-            transformStyle: "preserve-3d",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginTop: 8 * S,
+            perspective: `${1750 * S}px`,
           }}
         >
-          {photos.map((src, idx) => {
-            const rel = idx - 2 + carouselShift; // centered around index 2
-            const angleDeg = rel * 24;
-            const xPos = rel * 365;
-            const zPos = -Math.abs(rel) * 165;
-            const rotY = -angleDeg * 0.9;
-            const cardScale = Math.max(0.76, 1 - Math.abs(rel) * 0.12);
-            const isCenter = idx === 2;
+          {config.photos.spatialRing.map((src, i) => {
+            const offset = i - 2; // -2, -1, 0, +1, +2
+            const isCenter = offset === 0;
+            const angleDrift = interpolate(orbitP, [0, 1], [-0.18, 0.18]);
+            const eff = offset + angleDrift;
+
+            // On exit morph, outer 4 cards drift outward & fade while center card glides gracefully forward!
+            const outerPush = isCenter ? 0 : Math.sign(offset) * exitP * 260;
+            const cardX = eff * 315 + outerPush;
+            const cardZ = -Math.abs(eff) * 185 + (isCenter ? legendaryBloom * 38 : 0);
+            const cardRotY = -eff * 22;
+            const cardScale = isCenter
+              ? 1.0 + legendaryBloom * 0.045
+              : Math.max(0.72, 0.92 - Math.abs(eff) * 0.1);
+            const cardOpacity = isCenter
+              ? 1
+              : Math.max(0, (1 - Math.abs(eff) * 0.18) * (1 - exitP * 1.15));
 
             return (
               <div
-                key={idx}
+                key={src}
                 style={{
                   position: "absolute",
-                  left: -205 * S,
-                  top: -260 * S,
-                  width: 410 * S,
-                  height: 520 * S,
-                  transform: `translate3d(${xPos * S}px, ${Math.abs(rel) * 18 * S}px, ${zPos * S}px) rotateY(${rotY}deg) scale(${cardScale})`,
-                  zIndex: Math.round(50 - Math.abs(rel) * 10),
+                  zIndex: isCenter ? 5 : 4 - Math.abs(offset),
+                  opacity: cardOpacity,
+                  transform: `translate3d(${cardX * S}px, ${(Math.abs(eff) * 16) * S}px, ${cardZ * S}px) rotateY(${cardRotY}deg) scale(${cardScale})`,
                 }}
               >
-                <VisionOSGlassPanel
+                <FramedMemoryCard
                   S={S}
-                  radius={28}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    padding: 12 * S,
-                    position: "relative",
-                  }}
+                  src={src}
+                  width={isCenter ? 395 : 340}
+                  height={isCenter ? 510 : 445}
+                  variant="liquidGlass"
+                  caption={isCenter ? "One Glimpse · Spatial" : `Frame · 0${i + 1}`}
+                  microTag={isCenter ? "AE/AF LOCK" : "HDR"}
                 >
-                  <div style={{ width: "100%", height: "100%", borderRadius: 19 * S, overflow: "hidden", position: "relative" }}>
-                    <Img
-                      src={staticFile(src)}
+                  {/* Yellow iOS Autofocus Bracket locks onto the center framed card at 21.00s! */}
+                  {isCenter && (
+                    <div
                       style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        objectPosition: "50% 20%",
-                        filter: isCenter ? "contrast(1.06)" : "contrast(1.02) brightness(0.84)",
+                        position: "absolute",
+                        left: "50%",
+                        top: "42%",
+                        transform: "translate(-50%, -50%)",
                       }}
-                    />
-
-                    {/* iOS Camera Yellow Autofocus Bracket locking onto her eyes on the hero pane! */}
-                    {isCenter && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: "50%",
-                          top: "40%",
-                          transform: "translate(-50%, -50%)",
-                        }}
-                      >
-                        <IosFocusBracket
-                          S={S}
-                          size={165}
-                          opacity={focusIn}
-                          scale={focusScale * focusPulse}
-                          color="#FFD60A"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </VisionOSGlassPanel>
+                    >
+                      <IosFocusBracket
+                        S={S}
+                        size={175}
+                        opacity={focusLock * (1 - exitP) * (1 - legendaryBloom * 0.45)}
+                        scale={1.25 - focusLock * 0.25}
+                      />
+                    </div>
+                  )}
+                </FramedMemoryCard>
               </div>
             );
           })}
         </div>
 
-        {/* BOTTOM FLOATING VISIONOS SPATIAL LYRIC BAR ("Our field of dreams, [engulfed in fire]") */}
+        {/* BOTTOM FLOATING VISIONOS LIQUID GLASS LYRIC DOCK ("If you know it in one glimpse, / it's legendary") */}
         <div
           style={{
             position: "absolute",
             left: "50%",
-            bottom: 58 * S,
-            transform: "translateX(-50%)",
-            zIndex: 60,
+            bottom: 52 * S,
+            transform: `translateX(-50%) translateY(${(1 - leadIn) * 48 * S + exitP * 55 * S}px)`,
+            opacity: leadIn * (1 - exitP * 0.9),
           }}
         >
-          <VisionOSGlassPanel
+          <LiquidGlass
             S={S}
-            radius={30}
+            radius={34}
+            blur={52}
+            dark
+            siriAura={legendaryBloom > 0.2}
             style={{
-              padding: `${24 * S}px ${44 * S}px`,
+              padding: `${24 * S}px ${48 * S}px`,
+              minWidth: 890 * S,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: 8 * S,
-              minWidth: 960 * S,
+              gap: 6 * S,
+              textAlign: "center",
             }}
           >
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 16 * S,
                 fontFamily: FONTS.sfDisplay,
-                fontSize: 44 * S,
-                fontWeight: 700,
-                letterSpacing: -1.1 * S,
-                color: "#FFFFFF",
-                whiteSpace: "nowrap",
+                fontSize: 34 * S,
+                fontWeight: 600,
+                color: "rgba(255, 250, 245, 0.88)",
+                letterSpacing: -0.7 * S,
               }}
             >
-              <span>{config.lyrics.spatialLead}</span>
-              <span
-                style={{
-                  position: "relative",
-                  display: "inline-block",
-                  padding: `${2 * S}px ${18 * S}px`,
-                }}
-              >
-                <span
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    top: 2 * S,
-                    bottom: 2 * S,
-                    width: `${fireHighlight * 100}%`,
-                    borderRadius: 14 * S,
-                    background: `linear-gradient(120deg, ${config.accentGold} 0%, ${config.accentEmber} 100%)`,
-                    boxShadow: `0 ${8 * S}px ${28 * S}px rgba(217, 107, 56, ${0.48 * fireHighlight})`,
-                    zIndex: 0,
-                  }}
-                />
-                <span
-                  style={{
-                    position: "relative",
-                    zIndex: 1,
-                    fontFamily: FONTS.editorialSerif,
-                    fontStyle: "italic",
-                    fontSize: 52 * S,
-                    color: fireHighlight > 0.45 ? "#14110F" : "#FFFFFF",
-                  }}
-                >
-                  {config.lyrics.spatialHighlight}
-                </span>
-              </span>
+              {config.lyrics.s5Lead}
             </div>
-
             <div
               style={{
-                fontFamily: FONTS.sfText,
-                fontSize: 22 * S,
-                fontWeight: 500,
-                color: "rgba(255, 248, 240, 0.78)",
-                opacity: subFade,
-                transform: `translateY(${(1 - subFade) * 10 * S}px)`,
+                fontFamily: FONTS.editorialSerif,
+                fontStyle: "italic",
+                fontSize: 74 * S,
+                fontWeight: 600,
+                lineHeight: 0.98,
+                letterSpacing: -1.8 * S,
+                color: legendaryBloom > 0.2 ? "#FFE6B3" : "rgba(255, 255, 255, 0.52)",
+                textShadow: `0 0 ${(12 + legendaryBloom * 48) * S}px rgba(255, 218, 146, ${(0.18 + legendaryBloom * 0.72).toFixed(3)})`,
+                transform: `scale(${0.94 + legendaryBloom * 0.08})`,
+                opacity: interpolate(legendaryBloom, [0, 0.22, 1], [0.25, 1, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
               }}
             >
-              {config.lyrics.spatialSecond}
+              {config.lyrics.s5Highlight}
             </div>
-          </VisionOSGlassPanel>
-
-          {/* Iconic visionOS Window Handle Bar below the spatial glass panel */}
-          <div style={{ display: "flex", justifyContent: "center", gap: 12 * S, marginTop: 14 * S, opacity: 0.55 }}>
-            <div style={{ width: 12 * S, height: 12 * S, borderRadius: "50%", background: "rgba(255,255,255,0.65)" }} />
-            <div style={{ width: 130 * S, height: 10 * S, borderRadius: 99 * S, background: "rgba(255,255,255,0.75)" }} />
-          </div>
+          </LiquidGlass>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

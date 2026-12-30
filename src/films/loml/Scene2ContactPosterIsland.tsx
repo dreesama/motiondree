@@ -1,13 +1,11 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Img,
   interpolate,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { LomlConfig, LOML_XOVER } from "./config";
+import { LomlConfig, LOML_MORPH } from "./config";
 import {
   appleSpring,
   cameraDrift,
@@ -16,13 +14,23 @@ import {
   easeRange,
   FONTS,
 } from "../../lib/motion";
-import { AppleGlass, DynamicIslandPill, getScale } from "../../components/AppleUI";
+import {
+  FramedMemoryCard,
+  getScale,
+  LiquidGlass,
+} from "../../components/AppleUI";
+import { AppleMaps3DFlyover } from "../../components/ThreeBackdrop";
 
 interface Scene2Props {
   config: LomlConfig;
   duration: number;
 }
 
+/**
+ * SCENE 2 (06.00s -> 10.75s): REAL THREE.JS 3D APPLE MAPS FLYOVER + LIQUID GLASS MEMORY PINS
+ * Synced 1:1 to "I thought I was better safe / than starry-eyed"
+ * Camouflaged watermark: "Dreemotion Ave" street badge inside the live 3D Apple Maps route!
+ */
 export const Scene2ContactPosterIsland: React.FC<Scene2Props> = ({
   config,
   duration,
@@ -30,331 +38,245 @@ export const Scene2ContactPosterIsland: React.FC<Scene2Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.75);
+  const drift = cameraDrift(frame, 0.55);
 
-  const coreDur = duration - LOML_XOVER;
-  const tVinylExpand = Math.round(coreDur * 0.46); // Dynamic Island expands into 3D TTPD Vinyl Sleeve!
-  const tExitStart = coreDur - 18;
+  const coreDur = duration - LOML_MORPH; // 285f = 4.75s
+  const tMorphOut = coreDur - 24;
 
-  const entryFade = easeRange(frame, [0, LOML_XOVER], [0, 1], CURVES.appleGlide);
-  const exitFade = easeRange(frame, [coreDur, duration], [1, 0], CURVES.appleGlide);
+  // Silky morph arrival from Scene 1's 3D dive -> smooth sky-climb morph into Scene 3!
+  const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
+  const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
+  const entryScale = easeRange(frame, [0, 26], [1.14, 1.0], CURVES.whipOut);
+  const exitClimb = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
 
-  // Phase 1: Fullscreen iOS 18 Contact Poster with Depth Effect behind Baek Song-min
-  // Phase 2: Dynamic Island expands smoothly into a 3D rotating TTPD Vinyl Sleeve & Record!
-  const vinylP = easeRange(frame, [tVinylExpand, tVinylExpand + 34], [0, 1], CURVES.expoInOut);
-  const exitP = easeRange(frame, [tExitStart, duration], [0, 1], CURVES.expoInOut);
+  // Drive the real Three.js 3D Apple Maps camera flyover continuously across the whole scene!
+  const mapProgress = interpolate(frame, [0, duration], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-  const camScale =
-    easeRange(frame, [0, 28], [1.14, 1.02], CURVES.whipOut) +
-    vinylP * 0.04 +
-    exitP * 0.28;
-  const camRy = easeRange(frame, [0, 28], [-8, 0], CURVES.whipOut) + vinylP * -5 + exitP * 12;
-  const camRx = vinylP * 3 - exitP * 4;
-  const exitBlur = exitP * 10;
-
-  // Dynamic Island entrance spring
-  const islandIn = appleSpring(frame, fps, 14, "smooth");
-
-  // 3D Vinyl Record sliding out of the TTPD Sleeve & spinning smoothly!
-  const vinylSlideOut = easeRange(frame, [tVinylExpand + 18, tVinylExpand + 68], [0, 195], CURVES.appleGlide);
-  const vinylSpinDeg = Math.max(0, frame - tVinylExpand) * 1.35;
-  const vinylTiltY = interpolate(vinylP, [0, 1], [-22, -9]) + Math.sin(frame * 0.03) * 3.5;
-
-  const posterBlur = vinylP * 26;
-  const posterDim = 1 - vinylP * 0.45;
+  // Vocal cues:
+  // 06.25s (local f=15): "I thought I was better safe" Apple Maps Liquid Glass route card drops in!
+  // 08.75s (local f=165): "than starry-eyed" illuminates with Apple Intelligence prism aura!
+  const routeIn = appleSpring(frame, fps, 14, "smooth");
+  const pin1In = appleSpring(frame, fps, 36, "smooth");
+  const pin2In = appleSpring(frame, fps, 108, "smooth");
+  const starryGlow = easeRange(frame, [158, 194], [0, 1], CURVES.expoInOut);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#08080A",
+        backgroundColor: "#D9E3F0",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
+      {/* REAL THREE.JS 3D EXTRUDED APPLE MAPS FLYOVER CITYSCAPE */}
+      <AbsoluteFill
+        style={{
+          transform: cameraTransform(
+            {
+              scale: entryScale + exitClimb * 0.16,
+              y: exitClimb * 140,
+              rx: exitClimb * -12,
+              perspective: 1900,
+            },
+            S
+          ),
+          filter: exitClimb > 0.15 ? `blur(${exitClimb * 9 * S}px)` : undefined,
+        }}
+      >
+        <AppleMaps3DFlyover progress={mapProgress} />
+      </AbsoluteFill>
+
+      {/* FLOATING iOS 26 LIQUID GLASS 3D MAP PINS (Framed Polaroid Cards anchored over the 3D buildings!) */}
       <AbsoluteFill
         style={{
           transform: cameraTransform(
             {
               x: drift.x,
-              y: drift.y,
-              rx: camRx,
-              ry: camRy,
-              rz: drift.rz * 0.6,
-              scale: camScale,
+              y: drift.y - exitClimb * 160,
+              scale: 1 + exitClimb * 0.18,
               perspective: 1850,
             },
             S
           ),
-          filter: exitBlur > 0.2 ? `blur(${exitBlur * S}px)` : undefined,
+          opacity: 1 - exitClimb * 0.85,
         }}
       >
-        {/* LAYER A: iOS 18 Fullscreen Contact Poster (with Depth Effect) */}
-        <AbsoluteFill
-          style={{
-            filter: posterBlur > 0.2 ? `blur(${posterBlur * S}px) brightness(${posterDim})` : undefined,
-            transform: `scale(${1.02 + vinylP * 0.08})`,
-          }}
-        >
-          {/* Full background portrait */}
-          <Img
-            src={staticFile(config.photos.contactPosterBg)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "50% 18%",
-              filter: "contrast(1.06) saturate(0.86)",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "linear-gradient(180deg, rgba(12,11,10,0.48) 0%, rgba(12,11,10,0.06) 44%, rgba(8,8,10,0.62) 100%)",
-            }}
-          />
-
-          {/* Giant Translucent Contact Poster Typography BEHIND neural cutout */}
-          <div
-            style={{
-              position: "absolute",
-              top: 144 * S,
-              left: 0,
-              right: 0,
-              textAlign: "center",
-              opacity: 1 - vinylP,
-              pointerEvents: "none",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: FONTS.sfText,
-                fontSize: 22 * S,
-                fontWeight: 600,
-                letterSpacing: 3.5 * S,
-                textTransform: "uppercase",
-                color: "rgba(245, 238, 226, 0.82)",
-                marginBottom: 4 * S,
-              }}
-            >
-              {config.lyrics.posterSubtitle}
-            </div>
-            <div
-              style={{
-                fontFamily: FONTS.editorialSerif,
-                fontStyle: "italic",
-                fontSize: 196 * S,
-                fontWeight: 600,
-                lineHeight: 0.92,
-                letterSpacing: -4 * S,
-                color: "rgba(245, 239, 228, 0.92)",
-                textShadow: `0 ${14 * S}px ${48 * S}px rgba(0,0,0,0.42)`,
-              }}
-            >
-              {config.modelName}
-            </div>
-          </div>
-
-          {/* Neural Subject Cutout IN FRONT of Contact Poster typography */}
-          <Img
-            src={staticFile(config.photos.contactPosterCutout)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "50% 18%",
-              filter: "contrast(1.06) saturate(0.86)",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* Subtle iOS Contact Poster Bottom Pill (Decline / Message / Call style) */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: 66 * S,
-              left: 0,
-              right: 0,
-              display: "flex",
-              justifyContent: "center",
-              gap: 32 * S,
-              opacity: 1 - vinylP * 1.4,
-            }}
-          >
-            <AppleGlass
-              S={S}
-              radius={999}
-              blur={26}
-              tint="rgba(22, 22, 26, 0.56)"
-              borderAlpha={0.24}
-              style={{
-                padding: `${14 * S}px ${30 * S}px`,
-                fontFamily: FONTS.sfText,
-                fontSize: 20 * S,
-                fontWeight: 600,
-                color: "rgba(255,255,255,0.9)",
-              }}
-            >
-              @{config.modelHandle}  •  {config.trackTitle}
-            </AppleGlass>
-          </div>
-        </AbsoluteFill>
-
-        {/* TOP: Authentic iPhone 16 Pro Dynamic Island Live Waveform Pill */}
+        {/* Left Floating 3D Apple Maps Memory Pin #1 */}
         <div
           style={{
             position: "absolute",
-            top: 42 * S,
-            left: "50%",
-            transform: `translateX(-50%) scale(${0.86 + 0.14 * islandIn}) translateY(${(1 - islandIn) * -36 * S}px)`,
-            opacity: islandIn * (1 - vinylP * 0.65),
-            zIndex: 45,
+            left: 118 * S,
+            top: 235 * S,
+            opacity: pin1In,
+            transform: `translateY(${(1 - pin1In) * 65 * S}px) rotate(${-4.5 + mapProgress * 3}deg) scale(${0.86 + 0.14 * pin1In})`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
         >
-          <DynamicIslandPill
+          <FramedMemoryCard
             S={S}
-            albumSrc={config.photos.albumCover}
-            trackTitle={config.trackTitle}
-            artistName={config.artistName}
-            accent={config.accentGold}
-            width={410}
+            src={config.photos.mapsPinA}
+            width={340}
+            height={415}
+            variant="liquidGlass"
+            caption="Look Around · 3D"
+            microTag="37.5° N"
           />
+          {/* Authentic Apple Maps Glass Pin Pointer Tail + Beacon */}
+          <div style={{ width: 2.5 * S, height: 34 * S, background: "linear-gradient(180deg, rgba(255,255,255,0.9), rgba(10,132,255,0.85))" }} />
+          <div style={{ width: 16 * S, height: 16 * S, borderRadius: "50%", background: "#0A84FF", border: `${3 * S}px solid #FFFFFF`, boxShadow: `0 0 ${16 * S}px rgba(10,132,255,0.75)` }} />
         </div>
 
-        {/* LAYER B: 3D Spinning TTPD Vinyl Sleeve + Black Vinyl Disc (expands cleanly from Dynamic Island!) */}
-        {vinylP > 0.01 && (
-          <AbsoluteFill
+        {/* Right Floating 3D Apple Maps Memory Pin #2 */}
+        <div
+          style={{
+            position: "absolute",
+            right: 122 * S,
+            top: 215 * S,
+            opacity: pin2In,
+            transform: `translateY(${(1 - pin2In) * 65 * S}px) rotate(${4.2 - mapProgress * 3}deg) scale(${0.86 + 0.14 * pin2In})`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <FramedMemoryCard
+            S={S}
+            src={config.photos.mapsPinB}
+            width={340}
+            height={415}
+            variant="liquidGlass"
+            caption="Pinned Memory"
+            microTag="127.0° E"
+          />
+          <div style={{ width: 2.5 * S, height: 34 * S, background: "linear-gradient(180deg, rgba(255,255,255,0.9), rgba(10,132,255,0.85))" }} />
+          <div style={{ width: 16 * S, height: 16 * S, borderRadius: "50%", background: "#0A84FF", border: `${3 * S}px solid #FFFFFF`, boxShadow: `0 0 ${16 * S}px rgba(10,132,255,0.75)` }} />
+        </div>
+
+        {/* CAMOUFLAGED WATERMARK #1: Native Apple Maps Floating Street Badge along the 3D Avenue! */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: 665 * S,
+            transform: `translateX(-50%) translateY(${-mapProgress * 45 * S}px)`,
+            opacity: 0.78,
+          }}
+        >
+          <LiquidGlass
+            S={S}
+            radius={999}
+            blur={24}
             style={{
+              padding: `${7 * S}px ${18 * S}px`,
               display: "flex",
-              flexDirection: "column",
               alignItems: "center",
-              justifyContent: "center",
-              opacity: vinylP,
-              transform: `translateY(${(1 - vinylP) * -190 * S}px) scale(${0.42 + 0.58 * vinylP})`,
-              zIndex: 35,
+              gap: 8 * S,
+              fontFamily: FONTS.sfText,
+              fontSize: 14 * S,
+              fontWeight: 600,
+              color: "rgba(18, 24, 36, 0.72)",
             }}
           >
-            {/* 3D Vinyl Assembly */}
+            <div style={{ width: 8 * S, height: 8 * S, borderRadius: "50%", background: "#0A84FF" }} />
+            <span>{config.camouflagedTag} ave · 0.4 mi</span>
+          </LiquidGlass>
+        </div>
+
+        {/* BOTTOM FLOATING iOS 26 LIQUID GLASS APPLE MAPS NAVIGATION BANNER (Lyrics synced 1:1!) */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: 56 * S,
+            transform: `translateX(-50%) translateY(${(1 - routeIn) * 55 * S}px)`,
+            opacity: routeIn,
+          }}
+        >
+          <LiquidGlass
+            S={S}
+            radius={34}
+            blur={52}
+            siriAura={starryGlow > 0.35}
+            style={{
+              padding: `${24 * S}px ${44 * S}px`,
+              minWidth: 880 * S,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 28 * S,
+            }}
+          >
+            {/* Authentic Apple Maps Turn Arrow Icon */}
             <div
               style={{
-                position: "relative",
-                width: 680 * S,
-                height: 490 * S,
-                transform: `perspective(${1600 * S}px) rotateY(${vinylTiltY}deg) rotateX(3deg)`,
-                transformStyle: "preserve-3d",
+                width: 62 * S,
+                height: 62 * S,
+                borderRadius: 18 * S,
+                background: "linear-gradient(145deg, #2D9CFF 0%, #0A84FF 100%)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: `0 ${10 * S}px ${26 * S}px rgba(10,132,255,0.38)`,
+                flexShrink: 0,
               }}
             >
-              {/* Spinning 12" Matte Black Vinyl Disc sliding smoothly out to the right! */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: (95 + vinylSlideOut) * S,
-                  top: 20 * S,
-                  width: 450 * S,
-                  height: 450 * S,
-                  borderRadius: "50%",
-                  background:
-                    "repeating-radial-gradient(circle at center, #141416 0px, #141416 3px, #1E1D1F 4px, #121214 6px)",
-                  border: `${2 * S}px solid rgba(255,255,255,0.14)`,
-                  boxShadow: `0 ${28 * S}px ${75 * S}px rgba(0,0,0,0.72)`,
-                  transform: `rotate(${vinylSpinDeg}deg)`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {/* Warm Vinyl Specular Sheen Arc */}
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: "50%",
-                    background:
-                      "conic-gradient(from 35deg, transparent 0deg, rgba(245,232,210,0.16) 42deg, transparent 92deg, transparent 190deg, rgba(245,232,210,0.12) 230deg, transparent 280deg)",
-                  }}
-                />
-                {/* Center Parchment TTPD Vinyl Label */}
-                <div
-                  style={{
-                    width: 152 * S,
-                    height: 152 * S,
-                    borderRadius: "50%",
-                    background: "#EFE9DF",
-                    border: `${2 * S}px solid rgba(0,0,0,0.16)`,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center",
-                    color: "#1B1A18",
-                  }}
-                >
-                  <div style={{ fontFamily: FONTS.editorialSerif, fontStyle: "italic", fontSize: 28 * S, fontWeight: 700 }}>
-                    {config.trackTitle}
-                  </div>
-                  <div style={{ fontFamily: FONTS.sfText, fontSize: 10 * S, fontWeight: 700, letterSpacing: 1.4 * S, opacity: 0.65, marginTop: 2 * S }}>
-                    SIDE B · 33 RPM
-                  </div>
-                  <div style={{ width: 14 * S, height: 14 * S, borderRadius: "50%", background: "#0A0A0C", marginTop: 8 * S }} />
-                </div>
-              </div>
-
-              {/* Official 1400x1400 THE TORTURED POETS DEPARTMENT Vinyl Sleeve */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: 36 * S,
-                  top: 0,
-                  width: 490 * S,
-                  height: 490 * S,
-                  borderRadius: 14 * S,
-                  overflow: "hidden",
-                  boxShadow: `0 ${36 * S}px ${95 * S}px rgba(0,0,0,0.75), inset 0 0 0 ${1.5 * S}px rgba(255,255,255,0.22)`,
-                  background: "#E8E2D8",
-                }}
-              >
-                <Img
-                  src={staticFile(config.photos.albumCover)}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              </div>
+              <svg width={32 * S} height={32 * S} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 10 20 15 15 20" />
+                <path d="M4 4v7a4 4 0 0 0 4 4h12" />
+              </svg>
             </div>
 
-            {/* Poetic Lyric Caption Beneath the Vinyl */}
-            <div style={{ marginTop: 44 * S, textAlign: "center" }}>
+            <div style={{ flex: 1 }}>
               <div
                 style={{
-                  fontFamily: FONTS.sfText,
-                  fontSize: 22 * S,
-                  fontWeight: 500,
-                  color: "rgba(242, 237, 228, 0.65)",
-                  letterSpacing: 1.2 * S,
+                  fontFamily: FONTS.sfDisplay,
+                  fontSize: 34 * S,
+                  fontWeight: 700,
+                  color: "#141A24",
+                  letterSpacing: -0.7 * S,
+                  lineHeight: 1.12,
                 }}
               >
-                {config.lyrics.vinylQuoteTop}
+                {config.lyrics.s2Line1}
               </div>
               <div
                 style={{
                   fontFamily: FONTS.editorialSerif,
                   fontStyle: "italic",
-                  fontSize: 64 * S,
-                  fontWeight: 500,
-                  color: "#F6EFE4",
-                  letterSpacing: -1.2 * S,
-                  marginTop: 4 * S,
-                  textShadow: `0 ${8 * S}px ${32 * S}px rgba(0,0,0,0.55)`,
+                  fontSize: 52 * S,
+                  fontWeight: 600,
+                  color: starryGlow > 0.35 ? "#0A5FD6" : "rgba(20, 26, 36, 0.56)",
+                  letterSpacing: -1.1 * S,
+                  lineHeight: 1.04,
+                  marginTop: 2 * S,
+                  transform: `translateY(${(1 - starryGlow) * 8 * S}px)`,
                 }}
               >
-                {config.lyrics.vinylQuoteBottom}
+                {config.lyrics.s2Line2}
               </div>
             </div>
-          </AbsoluteFill>
-        )}
+
+            {/* Subtle Maps 3D Badge */}
+            <div
+              style={{
+                padding: `${8 * S}px ${16 * S}px`,
+                borderRadius: 12 * S,
+                background: "rgba(20, 26, 36, 0.08)",
+                fontFamily: FONTS.sfText,
+                fontSize: 15 * S,
+                fontWeight: 700,
+                color: "rgba(20, 26, 36, 0.65)",
+              }}
+            >
+              3D
+            </div>
+          </LiquidGlass>
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
