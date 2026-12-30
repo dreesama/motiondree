@@ -51,7 +51,7 @@ export const DedicatedFilm: React.FC<DedicatedConfig> = (config) => {
 
   const cam = getCameraPose(frame);
   const { bx, by } = getDirectionalMotionBlur(frame);
-  const hasMotionBlur = bx > 0.35 || by > 0.35;
+  const hasMotionBlur = bx > 0.08 || by > 0.08;
 
   // Mount only world tiles within generous visibility radius of the live camera (never pops at overscan edges!)
   const isNear = (pos: { x: number; y: number }) =>

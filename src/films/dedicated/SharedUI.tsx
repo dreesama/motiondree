@@ -52,7 +52,9 @@ export const LyricSpan: React.FC<{
     CURVES.cinematicEase
   );
   const color = interpolateColors(p, [0, 1], [dimColor, activeColor]);
-  const glowAlpha = (p * 0.38).toFixed(3);
+  const glowCurve = Math.pow(p, 1.25);
+  const coreGlowAlpha = (glowCurve * 0.16).toFixed(3);
+  const outerGlowAlpha = (glowCurve * 0.24).toFixed(3);
   const scale = 0.992 + p * 0.008;
 
   return (
@@ -60,10 +62,10 @@ export const LyricSpan: React.FC<{
       style={{
         display: "inline-block",
         color,
-        transform: `translateY(${((1 - p) * 1.8 * (S / 2)).toFixed(2)}px) scale(${scale.toFixed(4)})`,
+        transform: `translateY(${((1 - p) * 1.6 * (S / 2)).toFixed(2)}px) scale(${scale.toFixed(4)})`,
         textShadow:
-          p > 0.02
-            ? `0 0 ${(18 * S).toFixed(1)}px rgba(255, 255, 255, ${glowAlpha})`
+          p > 0.001
+            ? `0 0 ${(5 * S).toFixed(1)}px rgba(255, 255, 255, ${coreGlowAlpha}), 0 0 ${(16 * S).toFixed(1)}px rgba(255, 255, 255, ${outerGlowAlpha})`
             : "none",
         ...style,
       }}
@@ -134,8 +136,8 @@ export const VolumetricGlassShafts: React.FC<{
           height: "175%",
           transform: `translateX(${(parallax * 0.4 + breath) * S}px) rotate(-29deg)`,
           background:
-            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.035) 24%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.035) 76%, transparent 100%)",
-          filter: `blur(${24 * S}px)`,
+            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.025) 24%, rgba(255,255,255,0.095) 50%, rgba(255,255,255,0.025) 76%, transparent 100%)",
+          filter: `blur(${30 * S}px)`,
         }}
       />
       {/* Secondary soft diffused glass reflection band */}
@@ -148,8 +150,8 @@ export const VolumetricGlassShafts: React.FC<{
           height: "175%",
           transform: `translateX(${(parallax * 0.65 - breath * 0.5) * S}px) rotate(-29deg)`,
           background:
-            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.11) 50%, transparent 100%)",
-          filter: `blur(${20 * S}px)`,
+            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0.080) 50%, rgba(255,255,255,0.02) 76%, transparent 100%)",
+          filter: `blur(${30 * S}px)`,
         }}
       />
       {/* Soft right-side ambient shaft */}
@@ -162,8 +164,8 @@ export const VolumetricGlassShafts: React.FC<{
           height: "175%",
           transform: `translateX(${(-parallax * 0.35 + breath * 0.7) * S}px) rotate(-29deg)`,
           background:
-            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.025) 26%, rgba(255,255,255,0.095) 50%, rgba(255,255,255,0.025) 74%, transparent 100%)",
-          filter: `blur(${24 * S}px)`,
+            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.018) 26%, rgba(255,255,255,0.070) 50%, rgba(255,255,255,0.018) 74%, transparent 100%)",
+          filter: `blur(${30 * S}px)`,
         }}
       />
     </AbsoluteFill>

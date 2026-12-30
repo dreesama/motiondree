@@ -8,6 +8,7 @@ import { DedicatedConfig, WORLD_POSITIONS } from "./config";
 import { CURVES, easeRange, FONTS } from "../../lib/motion";
 import { IosCircleBtn, IosGlassBox, LyricSpan } from "./SharedUI";
 import { WorldTileProps } from "./ScenesPart1";
+import { getAudioEnergy } from "./audioEnvelope";
 
 const WorldTile: React.FC<{
   worldX: number;
@@ -39,6 +40,13 @@ const WorldTile: React.FC<{
  * (to my busy, schedule, Soundcheck, Rehearsal, plus subtle camouflaged dreemotion)!
  */
 export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) => {
+  const row1Active =
+    easeRange(frame, [628, 642], [0, 1], CURVES.cinematicEase) *
+    (1 - 0.55 * easeRange(frame, [670, 686], [0, 1], CURVES.cinematicEase));
+  const row2Active =
+    easeRange(frame, [678, 694], [0, 1], CURVES.cinematicEase) *
+    (1 - 0.50 * easeRange(frame, [715, 732], [0, 1], CURVES.cinematicEase));
+
   const days = [
     { d: "S", n: "20", active: false },
     { d: "M", n: "21", active: false },
@@ -51,8 +59,9 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
   const rows = [
     {
       time: "8:00",
-      tint: "rgba(255, 196, 206, 0.22)",
-      border: 0.30,
+      tint: `rgba(255, 196, 206, ${(0.18 + row1Active * 0.14).toFixed(3)})`,
+      border: 0.24 + row1Active * 0.24,
+      active: row1Active,
       hero: true,
       content: (
         <>
@@ -63,8 +72,9 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
     },
     {
       time: "9:00",
-      tint: "rgba(240, 178, 196, 0.18)",
-      border: 0.26,
+      tint: `rgba(240, 178, 196, ${(0.16 + row2Active * 0.14).toFixed(3)})`,
+      border: 0.22 + row2Active * 0.24,
+      active: row2Active,
       hero: true,
       content: (
         <LyricSpan frame={frame} startFrame={684} duration={14} S={S}>schedule</LyricSpan>
@@ -74,6 +84,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
       time: "10:00",
       tint: "rgba(180, 128, 192, 0.16)",
       border: 0.18,
+      active: 0,
       hero: false,
       label: "Soundcheck",
     },
@@ -81,6 +92,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
       time: "11:00",
       tint: "rgba(138, 114, 178, 0.14)",
       border: 0.16,
+      active: 0,
       hero: false,
       label: "Rehearsal",
     },
@@ -88,6 +100,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
       time: "12:00",
       tint: "rgba(255, 255, 255, 0.06)",
       border: 0.10,
+      active: 0,
       hero: false,
       label: config.camouflagedTag,
     },
@@ -101,7 +114,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: `${52 * S}px ${52 * S}px ${52 * S}px`,
+          padding: `${60 * S}px ${62 * S}px ${58 * S}px`,
           boxSizing: "border-box",
         }}
       >
@@ -129,8 +142,8 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
             display: "flex",
             flexDirection: "row",
             justifyContent: "space-between",
-            marginTop: 26 * S,
-            paddingBottom: 24 * S,
+            marginTop: 22 * S,
+            paddingBottom: 20 * S,
             borderBottom: `${1.2 * S}px solid rgba(255, 255, 255, 0.16)`,
           }}
         >
@@ -141,17 +154,17 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: 10 * S,
-                width: 112 * S,
+                gap: 8 * S,
+                width: 96 * S,
               }}
             >
-              <span style={{ fontFamily: FONTS.sfText, fontSize: 19 * S, fontWeight: 600, color: "rgba(255,255,255,0.58)" }}>
+              <span style={{ fontFamily: FONTS.sfText, fontSize: 19 * S, fontWeight: 600, color: "rgba(255,255,255,0.60)" }}>
                 {day.d}
               </span>
               <div
                 style={{
-                  width: 60 * S,
-                  height: 60 * S,
+                  width: 56 * S,
+                  height: 56 * S,
                   borderRadius: "50%",
                   background: day.active ? "#FF375F" : "transparent",
                   boxShadow: day.active ? `0 0 ${26 * S}px rgba(255, 55, 95, 0.65)` : "none",
@@ -159,7 +172,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
                   alignItems: "center",
                   justifyContent: "center",
                   fontFamily: FONTS.sfDisplay,
-                  fontSize: 30 * S,
+                  fontSize: 29 * S,
                   fontWeight: 700,
                   color: "#FFFFFF",
                 }}
@@ -177,8 +190,8 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-evenly",
-            marginTop: 18 * S,
-            gap: 14 * S,
+            marginTop: 16 * S,
+            gap: 12 * S,
           }}
         >
           {rows.map((ev) => (
@@ -188,18 +201,20 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 20 * S,
+                gap: 18 * S,
+                transform: ev.active > 0.01 ? `scale(${(1 + ev.active * 0.014).toFixed(4)})` : undefined,
               }}
             >
               <span
                 style={{
-                  width: 72 * S,
+                  width: 68 * S,
                   fontFamily: FONTS.sfText,
-                  fontSize: 20 * S,
+                  fontSize: 19 * S,
                   fontWeight: 500,
-                  color: "rgba(255, 255, 255, 0.52)",
+                  color: ev.active > 0.2 ? "rgba(255, 255, 255, 0.80)" : "rgba(255, 255, 255, 0.56)",
                   textAlign: "right",
                   flexShrink: 0,
+                  fontVariantNumeric: "tabular-nums",
                 }}
               >
                 {ev.time}
@@ -211,28 +226,38 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
                 borderAlpha={ev.border}
                 style={{
                   flex: 1,
-                  padding: `${ev.hero ? 22 * S : 16 * S}px ${26 * S}px`,
+                  padding: `${ev.hero ? 20 * S : 15 * S}px ${24 * S}px`,
                   display: "flex",
                   flexDirection: "row",
                   alignItems: "center",
-                  gap: 20 * S,
+                  gap: 18 * S,
+                  boxShadow:
+                    ev.active > 0.02
+                      ? `0 ${14 * S}px ${38 * S}px rgba(255, 130, 175, ${(ev.active * 0.22).toFixed(3)}), inset 0 ${1 * S}px 0 rgba(255, 255, 255, ${(0.28 + ev.active * 0.16).toFixed(2)})`
+                      : undefined,
                 }}
               >
                 <div
                   style={{
                     width: 5 * S,
-                    height: (ev.hero ? 64 : 36) * S,
+                    height: (ev.hero ? 60 : 34) * S,
                     borderRadius: 4 * S,
-                    background: ev.hero ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.42)",
+                    background: ev.hero
+                      ? `rgba(255, 255, 255, ${(0.72 + ev.active * 0.28).toFixed(2)})`
+                      : "rgba(255, 255, 255, 0.42)",
+                    boxShadow:
+                      ev.active > 0.05
+                        ? `0 0 ${14 * ev.active * S}px rgba(255, 225, 235, ${(ev.active * 0.65).toFixed(2)})`
+                        : "none",
                   }}
                 />
                 {ev.hero ? (
                   <div
                     style={{
                       fontFamily: FONTS.sfDisplay,
-                      fontSize: 66 * S,
+                      fontSize: 62 * S,
                       fontWeight: 700,
-                      letterSpacing: -1.6 * S,
+                      letterSpacing: -1.5 * S,
                       lineHeight: 1.05,
                     }}
                   >
@@ -242,7 +267,7 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
                   <div
                     style={{
                       fontFamily: FONTS.sfDisplay,
-                      fontSize: 34 * S,
+                      fontSize: 32 * S,
                       fontWeight: 500,
                       color: ev.time === "12:00" ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.62)",
                     }}
@@ -267,6 +292,8 @@ export const Tile6Calendar: React.FC<WorldTileProps> = ({ config, frame, S }) =>
  */
 export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
   const underlineP = easeRange(frame, [826, 850], [0, 1], CURVES.expoInOut);
+  const caretAppear = easeRange(frame, [820, 838], [0, 1], CURVES.cinematicEase);
+  const caretBlink = 0.22 + 0.78 * (0.5 + 0.5 * Math.cos((frame - 838) * 0.14));
 
   return (
     <WorldTile worldX={WORLD_POSITIONS.s7.x} worldY={WORLD_POSITIONS.s7.y} S={S}>
@@ -274,20 +301,20 @@ export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
         style={{
           width: "100%",
           height: "100%",
-          padding: `${46 * S}px`,
+          padding: `${54 * S}px`,
           boxSizing: "border-box",
           display: "flex",
         }}
       >
         <IosGlassBox
           S={S}
-          radius={46}
+          radius={44}
           tint="rgba(255, 240, 220, 0.09)"
           borderAlpha={0.24}
           style={{
             width: "100%",
             height: "100%",
-            padding: `${48 * S}px ${56 * S}px ${48 * S}px`,
+            padding: `${48 * S}px ${54 * S}px ${48 * S}px`,
             boxSizing: "border-box",
             display: "flex",
             flexDirection: "column",
@@ -296,7 +323,7 @@ export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
         >
           {/* Top Notes Header */}
           <div style={{ display: "flex", flexDirection: "column", gap: 14 * S }}>
-            <div style={{ fontFamily: FONTS.sfText, fontSize: 26 * S, fontWeight: 600, color: "#FFD60A" }}>
+            <div style={{ fontFamily: FONTS.sfText, fontSize: 25 * S, fontWeight: 600, color: "#FFD60A" }}>
               ‹ Notes
             </div>
             <div
@@ -312,15 +339,15 @@ export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
             </div>
           </div>
 
-          {/* Center Editorial Lyrics + Hand-Drawn Glowing Yellow Underline under "fair" */}
+          {/* Center Editorial Lyrics + Apple Pencil Tapered Golden Underline + Amber Caret */}
           <div
             style={{
               fontFamily: FONTS.sfDisplay,
-              fontSize: 82 * S,
+              fontSize: 72 * S,
               fontWeight: 700,
               lineHeight: 1.26,
-              letterSpacing: -2.0 * S,
-              paddingLeft: 10 * S,
+              letterSpacing: -1.7 * S,
+              paddingLeft: 4 * S,
             }}
           >
             <div>
@@ -328,35 +355,64 @@ export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
               <LyricSpan frame={frame} startFrame={766} duration={10} S={S}>I</LyricSpan>{" "}
               <LyricSpan frame={frame} startFrame={778} duration={11} S={S}>know</LyricSpan>
             </div>
-            <div>
-              <LyricSpan frame={frame} startFrame={796} duration={10} S={S}>that</LyricSpan>{" "}
-              <LyricSpan frame={frame} startFrame={808} duration={10} S={S}>it&apos;s</LyricSpan>{" "}
-              <LyricSpan frame={frame} startFrame={820} duration={10} S={S}>not</LyricSpan>{" "}
-              <span style={{ position: "relative", display: "inline-block" }}>
-                <LyricSpan frame={frame} startFrame={834} duration={12} S={S}>fair</LyricSpan>
-                <svg
-                  width={168 * S}
-                  height={30 * S}
-                  viewBox="0 0 168 30"
-                  style={{
-                    position: "absolute",
-                    left: -6 * S,
-                    bottom: -12 * S,
-                    overflow: "visible",
-                    filter: `drop-shadow(0 0 ${10 * S}px rgba(255, 214, 10, 0.65))`,
-                  }}
-                >
-                  <path
-                    d="M 4 19 Q 84 8, 162 15"
-                    fill="none"
-                    stroke="#FFD60A"
-                    strokeWidth="7.5"
-                    strokeLinecap="round"
-                    strokeDasharray="175"
-                    strokeDashoffset={175 * (1 - underlineP)}
-                  />
-                </svg>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "nowrap" }}>
+              <span>
+                <LyricSpan frame={frame} startFrame={796} duration={10} S={S}>that</LyricSpan>{" "}
+                <LyricSpan frame={frame} startFrame={808} duration={10} S={S}>it&apos;s</LyricSpan>{" "}
+                <LyricSpan frame={frame} startFrame={820} duration={10} S={S}>not</LyricSpan>{" "}
+                <span style={{ position: "relative", display: "inline-block" }}>
+                  <LyricSpan frame={frame} startFrame={834} duration={12} S={S}>fair</LyricSpan>
+                  <svg
+                    width={136 * S}
+                    height={26 * S}
+                    viewBox="0 0 136 26"
+                    style={{
+                      position: "absolute",
+                      left: -4 * S,
+                      bottom: -10 * S,
+                      overflow: "visible",
+                      opacity: underlineP > 0.005 ? 1 : 0,
+                      filter: `drop-shadow(0 0 ${10 * S}px rgba(255, 214, 10, 0.58))`,
+                    }}
+                  >
+                    <path
+                      d="M 4 17 Q 68 6, 132 14"
+                      pathLength={100}
+                      fill="none"
+                      stroke="#FFD60A"
+                      strokeWidth="6.4"
+                      strokeLinecap="round"
+                      strokeDasharray="100"
+                      strokeDashoffset={100 * (1 - underlineP)}
+                    />
+                    <path
+                      d="M 14 15 Q 68 8, 122 13"
+                      pathLength={100}
+                      fill="none"
+                      stroke="#FFF099"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      opacity="0.72"
+                      strokeDasharray="100"
+                      strokeDashoffset={100 * (1 - underlineP)}
+                    />
+                  </svg>
+                </span>
               </span>
+              {/* Subtle Blinking Amber Apple Notes Text Caret */}
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 3.4 * S,
+                  height: 66 * S,
+                  marginLeft: 7 * S,
+                  marginTop: 4 * S,
+                  borderRadius: 2 * S,
+                  background: "#FFD60A",
+                  opacity: Number((caretAppear * caretBlink).toFixed(3)),
+                  boxShadow: `0 0 ${10 * S}px rgba(255, 214, 10, 0.55)`,
+                }}
+              />
             </div>
           </div>
 
@@ -405,19 +461,20 @@ export const Tile7NotesUnderline: React.FC<WorldTileProps> = ({ frame, S }) => {
  * ("That don't mean / that I don't care") + bottom Play circle + scrubber + glowing blue ↑ Send!
  */
 export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
+  const liveEnergy = getAudioEnergy(frame);
   const playP = easeRange(frame, [884, 995], [0.12, 0.90], CURVES.cinematicEase);
-  const sendGlow = easeRange(frame, [956, 984], [0, 1], CURVES.appleGlide);
+  const sendGlow = easeRange(frame, [960, 992], [0, 1], CURVES.appleGlide);
+  const sendPressWave = Math.sin(easeRange(frame, [964, 992], [0, Math.PI], CURVES.cinematicEase));
 
-  const barCount = 64;
+  const barCount = 72;
   const bars = Array.from({ length: barCount }, (_, i) => {
-    const u = i / barCount;
+    const u = i / (barCount - 1);
+    const trackSample = getAudioEnergy(880 + u * 122);
     const env = Math.sin(u * Math.PI);
-    const h =
-      0.16 +
-      0.84 *
-        Math.abs(Math.sin(i * 0.56 + frame * 0.12) * Math.cos(i * 0.25 - frame * 0.05));
+    const harmonic = 0.44 + 0.56 * Math.abs(Math.sin(i * 0.68 + frame * 0.05) * Math.cos(i * 0.31 - frame * 0.03));
     const lit = u <= playP;
-    return { h: Math.max(0.08, h * (0.28 + 0.72 * env)), lit };
+    const h = (0.34 + 0.66 * trackSample) * (0.86 + 0.22 * liveEnergy) * harmonic * (0.30 + 0.70 * env);
+    return { h: Math.max(0.08, Math.min(1, h)), lit };
   });
 
   return (
@@ -430,7 +487,7 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${52 * S}px ${52 * S}px ${66 * S}px`,
+          padding: `${60 * S}px ${60 * S}px ${68 * S}px`,
           boxSizing: "border-box",
         }}
       >
@@ -441,7 +498,7 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 24 * S,
+            gap: 22 * S,
           }}
         >
           <div
@@ -465,11 +522,11 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
           <div
             style={{
               width: "100%",
-              height: 165 * S,
+              height: 160 * S,
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              gap: 5 * S,
+              gap: 4 * S,
             }}
           >
             {bars.map((b, i) => (
@@ -477,10 +534,10 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
                 key={i}
                 style={{
                   flex: 1,
-                  height: `${Math.round(14 + b.h * 145) * S}px`,
+                  height: `${Math.round(12 + b.h * 140) * S}px`,
                   borderRadius: 99 * S,
                   background: b.lit ? "#D8EEFF" : "rgba(166, 206, 255, 0.34)",
-                  boxShadow: b.lit ? `0 0 ${8 * S}px rgba(140, 210, 255, 0.45)` : "none",
+                  boxShadow: b.lit ? `0 0 ${7 * S}px rgba(140, 210, 255, 0.42)` : "none",
                 }}
               />
             ))}
@@ -490,18 +547,18 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
         {/* Center Frosted Audio Message Lyric Card */}
         <IosGlassBox
           S={S}
-          radius={40}
+          radius={38}
           tint="rgba(255, 255, 255, 0.11)"
           borderAlpha={0.28}
           style={{
             width: "100%",
-            padding: `${48 * S}px ${40 * S}px`,
+            padding: `${44 * S}px ${38 * S}px`,
             textAlign: "center",
             fontFamily: FONTS.sfDisplay,
-            fontSize: 70 * S,
+            fontSize: 68 * S,
             fontWeight: 700,
             lineHeight: 1.22,
-            letterSpacing: -1.8 * S,
+            letterSpacing: -1.7 * S,
             boxSizing: "border-box",
           }}
         >
@@ -526,7 +583,7 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
           borderAlpha={0.24}
           style={{
             width: "100%",
-            height: 92 * S,
+            height: 90 * S,
             padding: `0 ${16 * S}px 0 ${22 * S}px`,
             display: "flex",
             flexDirection: "row",
@@ -558,18 +615,30 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
 
           <div
             style={{
+              position: "relative",
               width: 64 * S,
               height: 64 * S,
               borderRadius: "50%",
               background: "#0A84FF",
-              boxShadow: `0 0 ${(20 + sendGlow * 20) * S}px rgba(10, 132, 255, ${(0.45 + sendGlow * 0.45).toFixed(2)})`,
-              transform: `scale(${1 + sendGlow * 0.08})`,
+              boxShadow: `0 0 ${(20 + sendGlow * 20 + sendPressWave * 14) * S}px rgba(10, 132, 255, ${(0.45 + sendGlow * 0.42).toFixed(2)})`,
+              transform: `scale(${(1 - sendPressWave * 0.06 + sendGlow * 0.09).toFixed(4)})`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
             }}
           >
+            {sendPressWave > 0.02 && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: -8 * sendPressWave * S,
+                  borderRadius: "50%",
+                  border: `${2 * S}px solid rgba(90, 190, 255, ${(sendPressWave * 0.55).toFixed(3)})`,
+                  pointerEvents: "none",
+                }}
+              />
+            )}
             <svg width={28 * S} height={28 * S} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="19" x2="12" y2="5" />
               <polyline points="5 12 12 5 19 12" />
@@ -587,7 +656,9 @@ export const Tile8AudioMessage: React.FC<WorldTileProps> = ({ frame, S }) => {
  * through the edge-to-edge frosted horizontal lyric banner ("This one's / dedicated") + red heart!
  */
 export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
+  const energy = getAudioEnergy(frame);
   const vinylRot = frame * 2.1;
+  const heartPulse = 1 + energy * 0.14;
 
   return (
     <WorldTile worldX={WORLD_POSITIONS.s9.x} worldY={WORLD_POSITIONS.s9.y} S={S}>
@@ -599,7 +670,7 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${52 * S}px ${48 * S}px ${54 * S}px`,
+          padding: `${58 * S}px ${54 * S}px ${56 * S}px`,
           boxSizing: "border-box",
         }}
       >
@@ -626,23 +697,23 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
         <div
           style={{
             position: "relative",
-            width: 820 * S,
-            height: 820 * S,
+            width: 760 * S,
+            height: 750 * S,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          {/* Rotating Micro-Grooved Black Vinyl Record */}
+          {/* Rotating Micro-Grooved Black Vinyl Record (scaled cleanly to 720*S) */}
           <div
             style={{
-              width: 780 * S,
-              height: 780 * S,
+              width: 720 * S,
+              height: 720 * S,
               borderRadius: "50%",
               background:
                 "repeating-radial-gradient(circle at center, #0E0E11 0px, #0E0E11 3.5px, #1B1B21 5px, #0B0B0D 7px)",
               border: `${2 * S}px solid rgba(255, 255, 255, 0.20)`,
-              boxShadow: `0 ${30 * S}px ${80 * S}px rgba(0, 0, 0, 0.62)`,
+              boxShadow: `0 ${28 * S}px ${76 * S}px rgba(0, 0, 0, 0.62)`,
               transform: `rotate(${vinylRot}deg)`,
               display: "flex",
               alignItems: "center",
@@ -650,29 +721,72 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
               position: "relative",
             }}
           >
-            {/* Ruby-Crimson Vinyl Center Label */}
+            {/* Ruby-Crimson Vinyl Center Label with Authentic Concentric Groove Rings & Spindle Sheen */}
             <div
               style={{
-                width: 268 * S,
-                height: 268 * S,
+                position: "relative",
+                width: 248 * S,
+                height: 248 * S,
                 borderRadius: "50%",
                 background: "radial-gradient(circle at 38% 35%, #EA3868 0%, #B81E47 68%, #7F1230 100%)",
-                boxShadow: `0 0 ${28 * S}px rgba(234, 56, 104, 0.45)`,
+                border: `${1.5 * S}px solid rgba(255, 210, 224, 0.28)`,
+                boxShadow: `0 0 ${26 * S}px rgba(234, 56, 104, 0.45)`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <div style={{ width: 32 * S, height: 32 * S, borderRadius: "50%", background: "#14070B" }} />
+              {/* Concentric pressed label rings */}
+              <div
+                style={{
+                  position: "absolute",
+                  width: 222 * S,
+                  height: 222 * S,
+                  borderRadius: "50%",
+                  border: `${1 * S}px solid rgba(255, 225, 234, 0.18)`,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  width: 176 * S,
+                  height: 176 * S,
+                  borderRadius: "50%",
+                  border: `${1 * S}px solid rgba(60, 6, 20, 0.36)`,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  width: 102 * S,
+                  height: 102 * S,
+                  borderRadius: "50%",
+                  border: `${1 * S}px solid rgba(255, 225, 234, 0.16)`,
+                }}
+              />
+              {/* Brushed metallic spindle collar + center spindle hole */}
+              <div
+                style={{
+                  width: 46 * S,
+                  height: 46 * S,
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.26) 100%)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <div style={{ width: 28 * S, height: 28 * S, borderRadius: "50%", background: "#14070B", border: `${1 * S}px solid rgba(255,255,255,0.22)` }} />
+              </div>
             </div>
           </div>
 
-          {/* Stationary Diagonal Glossy Specular Reflection Cone across Vinyl (pure realism!) */}
+          {/* Stationary Diagonal Glossy Specular Reflection Cone across Vinyl */}
           <div
             style={{
               position: "absolute",
-              width: 780 * S,
-              height: 780 * S,
+              width: 720 * S,
+              height: 720 * S,
               borderRadius: "50%",
               pointerEvents: "none",
               background:
@@ -683,20 +797,20 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
           {/* Wide Frosted Horizontal Glass Lyric Banner crossing over the Vinyl */}
           <IosGlassBox
             S={S}
-            radius={42}
+            radius={40}
             tint="rgba(26, 16, 22, 0.42)"
             borderAlpha={0.32}
             blur={18}
             style={{
               position: "absolute",
-              width: 850 * S,
-              padding: `${32 * S}px ${40 * S}px`,
+              width: 820 * S,
+              padding: `${30 * S}px ${38 * S}px`,
               textAlign: "center",
               fontFamily: FONTS.sfDisplay,
-              fontSize: 80 * S,
+              fontSize: 74 * S,
               fontWeight: 700,
               lineHeight: 1.12,
-              letterSpacing: -2.0 * S,
+              letterSpacing: -1.8 * S,
             }}
           >
             <div>
@@ -708,14 +822,22 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
             </div>
           </IosGlassBox>
 
-          {/* Glowing Crimson Heart on Lower Edge of Vinyl */}
-          <div style={{ position: "absolute", bottom: 68 * S }}>
+          {/* Beat-Synced Glowing Crimson Heart on Lower Edge of Vinyl */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: 58 * S,
+              transform: `scale(${heartPulse.toFixed(4)})`,
+            }}
+          >
             <svg
-              width={46 * S}
-              height={46 * S}
+              width={44 * S}
+              height={44 * S}
               viewBox="0 0 24 24"
               fill="#FF375F"
-              style={{ filter: `drop-shadow(0 0 ${14 * S}px rgba(255, 55, 95, 0.65))` }}
+              style={{
+                filter: `drop-shadow(0 0 ${(12 + energy * 12) * S}px rgba(255, 55, 95, ${(0.55 + energy * 0.30).toFixed(2)}))`,
+              }}
             >
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
@@ -735,13 +857,18 @@ export const Tile9SpinningVinyl: React.FC<WorldTileProps> = ({ frame, S }) => {
  * + AirPlay / Rewind / Pause / Forward / Heart blooming ruby-pink + camouflaged micro-tag!
  */
 export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S }) => {
+  const energy = getAudioEnergy(frame);
+  const vocalSustain = easeRange(frame, [1140, 1215], [0.35, 1], CURVES.cinematicEase);
+  const glowIntensity = vocalSustain * (0.65 + energy * 0.45);
   const heartFillP = easeRange(frame, [1214, 1236], [0, 1], CURVES.appleGlide);
   const heartColor = interpolateColors(
     heartFillP,
     [0, 1],
     ["rgba(255, 255, 255, 0.72)", "#FF375F"]
   );
-  const progressPct = easeRange(frame, [1135, 1260], [64, 96], CURVES.cinematicEase);
+  const progressPct = easeRange(frame, [1135, 1260], [64, 98], CURVES.cinematicEase);
+  const remainingSec = Math.max(0, Math.round((1259 - frame) / 60));
+  const remainingLabel = `-0:${String(remainingSec).padStart(2, "0")}`;
 
   return (
     <WorldTile worldX={WORLD_POSITIONS.s10.x} worldY={WORLD_POSITIONS.s10.y} S={S}>
@@ -753,7 +880,7 @@ export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S 
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: `${52 * S}px ${56 * S}px ${54 * S}px`,
+          padding: `${58 * S}px ${56 * S}px ${58 * S}px`,
           boxSizing: "border-box",
         }}
       >
@@ -783,22 +910,38 @@ export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S 
         {/* Center Rounded-Square Framed Portrait of Baek Song-min holding ivory flower! */}
         <div
           style={{
+            position: "relative",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             gap: 34 * S,
           }}
         >
+          {/* Warm Ambient Glow behind Portrait synced to Audio Energy & Final Vocal Sustain */}
+          <div
+            style={{
+              position: "absolute",
+              top: -42 * S,
+              width: 580 * S,
+              height: 580 * S,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, rgba(255, 130, 165, ${(0.22 * glowIntensity).toFixed(3)}) 0%, rgba(255, 185, 150, ${(0.12 * glowIntensity).toFixed(3)}) 46%, transparent 72%)`,
+              filter: `blur(${32 * S}px)`,
+              pointerEvents: "none",
+            }}
+          />
+
           <IosGlassBox
             S={S}
             radius={38}
             tint="rgba(255, 255, 255, 0.14)"
             borderAlpha={0.30}
             style={{
+              position: "relative",
               width: 450 * S,
               height: 465 * S,
               padding: 10 * S,
-              boxShadow: `0 ${26 * S}px ${66 * S}px rgba(0, 0, 0, 0.42)`,
+              boxShadow: `0 ${26 * S}px ${66 * S}px rgba(0, 0, 0, 0.42), 0 0 ${46 * glowIntensity * S}px rgba(255, 135, 165, ${(0.20 * glowIntensity).toFixed(3)})`,
             }}
           >
             <div style={{ width: "100%", height: "100%", borderRadius: 29 * S, overflow: "hidden" }}>
@@ -872,7 +1015,7 @@ export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S 
                 }}
               />
             </div>
-            {/* Camouflaged Watermark #3: ultra-subtle player metadata label */}
+            {/* Camouflaged Watermark #3: ultra-subtle player metadata label + live countdown */}
             <div
               style={{
                 display: "flex",
@@ -881,11 +1024,12 @@ export const Tile10ForYouFinale: React.FC<WorldTileProps> = ({ config, frame, S 
                 fontFamily: FONTS.sfText,
                 fontSize: 13 * S,
                 fontWeight: 500,
+                fontVariantNumeric: "tabular-nums",
                 color: "rgba(255, 255, 255, 0.36)",
               }}
             >
               <span>{config.camouflagedTag}</span>
-              <span>-0:02</span>
+              <span>{remainingLabel}</span>
             </div>
           </div>
 

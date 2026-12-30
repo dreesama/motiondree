@@ -35,10 +35,10 @@ export const DEDICATED_TOTAL_FRAMES = Math.round(
 ); // 1260 frames
 
 /**
- * Spatial World Grid spacing (logical 1080x1080 design viewport + 280px seamless glass margin
+ * Spatial World Grid spacing (logical 1080x1080 design viewport + 240px seamless glass margin
  * so neighboring tiles NEVER peek into the corners during fisheye wide-angle pull-backs!).
  */
-export const WORLD_CELL = 1360;
+export const WORLD_CELL = 1320;
 
 export const WORLD_POSITIONS = {
   s1:  { col: 0, row: 0, x: 0 * WORLD_CELL, y: 0 * WORLD_CELL }, // FaceTime Audio

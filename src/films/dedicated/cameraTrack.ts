@@ -52,12 +52,12 @@ function smoothBell(
 
 /**
  * All 9 spatial transitions across the continuous 10-screen Apple glass world.
- * Each transition is a lush, unhurried 38-frame (~0.63s) silk glide with matching
+ * Each transition is a lush, unhurried 40-frame (~0.67s) silk glide with matching
  * gentle camera pull-back breath and velocity-derived physical tilt inertia.
  */
 const TRANSITIONS = [
   { start: 102, end: 142, dx: 0,          dy: WORLD_CELL }, // T1: S1 FaceTime -> S2 Voice Memos (DOWN)
-  { start: 214, end: 254, dx: WORLD_CELL, dy: 0          }, // T2: S2 Voice Memos -> S3 Apple Maps (RIGHT)
+  { start: 220, end: 260, dx: WORLD_CELL, dy: 0          }, // T2: S2 Voice Memos -> S3 Apple Maps (RIGHT)
   { start: 364, end: 404, dx: WORLD_CELL, dy: 0          }, // T3: S3 Apple Maps -> S4 Driving Speed (RIGHT)
   { start: 476, end: 516, dx: 0,          dy: WORLD_CELL }, // T4: S4 Driving -> S5 Contacts (DOWN)
   { start: 596, end: 636, dx: 0,          dy: WORLD_CELL }, // T5: S5 Contacts -> S6 Calendar (DOWN)
@@ -69,36 +69,36 @@ const TRANSITIONS = [
 
 /**
  * Emotional within-scene camera arcs (smooth raised-cosine swells — NEVER dead-stopping or slamming!):
- * Each scene gently pushes in to its emotional lyric focal point and releases gracefully
- * straight into the next spatial glide with seamless continuous momentum.
+ * Each scene gently pushes in to its emotional lyric focal point while keeping headers, timestamps,
+ * and lyrics strictly inside the +-578 logical fisheye safe zone, then releases gracefully into the next glide.
  */
 const SCENE_ARCS = [
   // S1 FaceTime: calm intimate breath toward Baek Song-min's portrait
   { start: 0,    end: 116,  peak: 0.58, zoomAdd: 0.11, ox: 0,   oy: 10  },
-  // S2 Voice Memos: lush smooth push down onto "Don't act like / you don't know" & red Stop button
-  { start: 126,  end: 230,  peak: 0.62, zoomAdd: 0.34, ox: 12,  oy: 92  },
+  // S2 Voice Memos: balanced push onto "Don't act like / you don't know" keeping New Recording + timer framed
+  { start: 126,  end: 234,  peak: 0.60, zoomAdd: 0.16, ox: 0,   oy: 30  },
   // S3 Apple Maps: calm cinema glide following the glowing cyan route & heart pin
-  { start: 238,  end: 380,  peak: 0.56, zoomAdd: 0.13, ox: 8,   oy: 10  },
-  // S4 Driving Speedometer: dramatic smooth crescendo onto "Life out of control" -> eases down toward Focus
-  { start: 388,  end: 492,  peak: 0.52, zoomAdd: 0.40, ox: 0,   oy: 18  },
+  { start: 244,  end: 380,  peak: 0.56, zoomAdd: 0.13, ox: 8,   oy: 10  },
+  // S4 Driving Speedometer: controlled push onto "Life out of control" keeping Driving & Focus unclipped
+  { start: 388,  end: 492,  peak: 0.50, zoomAdd: 0.17, ox: 0,   oy: 8   },
   // S4b gentle downward drift toward Focus pill as speedometer peaks at 120 km/h
-  { start: 444,  end: 498,  peak: 0.55, zoomAdd: 0.00, ox: 0,   oy: 78  },
+  { start: 444,  end: 498,  peak: 0.58, zoomAdd: 0.00, ox: 0,   oy: 16  },
   // S5 Contacts: tender, confident slow push on portrait + "She became a victim"
   { start: 500,  end: 612,  peak: 0.58, zoomAdd: 0.16, ox: -6,  oy: 0   },
-  // S6 Calendar: graceful push into "to my busy / schedule"
-  { start: 620,  end: 734,  peak: 0.64, zoomAdd: 0.33, ox: 34,  oy: 72  },
-  // S7 Apple Notes: poetic cinema rack-in gliding right onto "fair" as golden underline draws!
-  { start: 742,  end: 866,  peak: 0.66, zoomAdd: 0.44, ox: 52,  oy: 20  },
-  // S8 Audio Message: smooth glide down-right toward "care" & glowing blue ↑ Send
-  { start: 874,  end: 1006, peak: 0.65, zoomAdd: 0.30, ox: 76,  oy: 64  },
+  // S6 Calendar: graceful push into "to my busy / schedule" keeping Calendar, S 20..F 25 & 8:00..12:00 visible
+  { start: 620,  end: 734,  peak: 0.62, zoomAdd: 0.14, ox: 6,   oy: 22  },
+  // S7 Apple Notes: poetic cinema rack-in toward "fair" keeping < Notes and "And I know" inside frame
+  { start: 742,  end: 866,  peak: 0.72, zoomAdd: 0.17, ox: 18,  oy: 12  },
+  // S8 Audio Message: smooth glide toward "care" & Send while keeping < Audio Message & bubble borders clean
+  { start: 874,  end: 1006, peak: 0.62, zoomAdd: 0.14, ox: 16,  oy: 16  },
   // S9 Spinning Vinyl: hypnotic smooth swell into spinning 12" disc & "This one's dedicated"
-  { start: 1014, end: 1120, peak: 0.56, zoomAdd: 0.30, ox: 0,   oy: 0   },
+  { start: 1014, end: 1120, peak: 0.56, zoomAdd: 0.14, ox: 0,   oy: 0   },
 ] as const;
 
 function evalPositionAndZoom(frame: number): { x: number; y: number; zoom: number } {
   let x = 0;
   let y = 0;
-  let zoom = 0.96;
+  let zoom = 0.93;
 
   // 1. Sum all 9 ultra-silky spatial glides (zero stops, C2 continuous velocity!)
   for (const tr of TRANSITIONS) {
@@ -108,7 +108,7 @@ function evalPositionAndZoom(frame: number): { x: number; y: number; zoom: numbe
 
     // Gentle optical crane pull-back breath spanning across each transition (never violent!)
     const breath = smoothBell(frame, tr.start - 14, tr.end + 14, 0.5);
-    zoom -= 0.13 * breath;
+    zoom -= 0.09 * breath;
   }
 
   // 2. Superimpose smooth raised-cosine emotional scene pushes & focal offsets
@@ -143,8 +143,8 @@ export function getCameraPose(frame: number): WorldCameraPose {
   const vy = (next.y - prev.y) * 0.25;
 
   // Pure physical gimbal inertia: slight weighted lean ONLY while gliding, settles calmly to ~0deg on holds!
-  const inertiaRy = Math.max(-2.2, Math.min(2.2, vx * 0.042));
-  const inertiaRx = Math.max(-2.2, Math.min(2.2, -vy * 0.042));
+  const inertiaRy = Math.max(-2.0, Math.min(2.0, vx * 0.042));
+  const inertiaRx = Math.max(-2.0, Math.min(2.0, -vy * 0.042));
 
   // Ultra-subtle, slow Steadicam organic warmth (imperceptible as wobble, deeply felt as life!)
   const floatX = Math.sin(frame * 0.019) * 3.0;
@@ -175,10 +175,10 @@ export function getDirectionalMotionBlur(frame: number): { bx: number; by: numbe
   const vx = Math.abs(((next.x - prev.x) * 0.5) * now.zoom);
   const vy = Math.abs(((next.y - prev.y) * 0.5) * now.zoom);
 
-  // Smooth quadratic cinema-shutter ramp: 0.0 below 14 px/frame, silky 0 -> 9.5px ONLY across peak glide
+  // Smooth quadratic cinema-shutter ramp: 0.0 below 12 px/frame, silky 0 -> 5.0px ONLY across peak glide
   const ramp = (v: number) => {
-    const t = Math.max(0, Math.min(1, (v - 14) / 36));
-    return Math.pow(t, 1.45) * 9.5;
+    const t = Math.max(0, Math.min(1, (v - 12) / 45));
+    return Math.pow(t, 1.45) * 5.0;
   };
   return { bx: ramp(vx), by: ramp(vy) };
 }
