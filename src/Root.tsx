@@ -7,11 +7,52 @@ import {
   MotionStudioConfigSchema,
   TOTAL_FRAMES,
 } from "./config";
+import { NoirPrismFilm } from "./noir/NoirPrismFilm";
+import {
+  DEFAULT_NOIR_CONFIG,
+  NOIR_FPS,
+  NOIR_TOTAL_FRAMES,
+  NoirPrismConfigSchema,
+} from "./noir/noirConfig";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      {/* Primary Master: Cinema 4:3 4K UHD (2880x2160 @ 60fps — exact ref3 framing!) */}
+      {/* ==================== STYLE 2: TIMELESS // NOIR PRISM (26s 3D Editorial) ==================== */}
+      <Composition
+        id="NoirPrism9x16"
+        component={NoirPrismFilm}
+        durationInFrames={NOIR_TOTAL_FRAMES}
+        fps={NOIR_FPS}
+        width={2160}
+        height={3840}
+        schema={NoirPrismConfigSchema}
+        defaultProps={DEFAULT_NOIR_CONFIG}
+      />
+
+      <Composition
+        id="NoirPrism4x3"
+        component={NoirPrismFilm}
+        durationInFrames={NOIR_TOTAL_FRAMES}
+        fps={NOIR_FPS}
+        width={2880}
+        height={2160}
+        schema={NoirPrismConfigSchema}
+        defaultProps={DEFAULT_NOIR_CONFIG}
+      />
+
+      <Composition
+        id="NoirPrism16x9"
+        component={NoirPrismFilm}
+        durationInFrames={NOIR_TOTAL_FRAMES}
+        fps={NOIR_FPS}
+        width={3840}
+        height={2160}
+        schema={NoirPrismConfigSchema}
+        defaultProps={DEFAULT_NOIR_CONFIG}
+      />
+
+      {/* ==================== STYLE 1: APPLE ECOSYSTEM KINETIC (41s) ==================== */}
       <Composition
         id="AppleMotion4x3"
         component={AppleMotionFilm}
@@ -23,7 +64,6 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={DEFAULT_CONFIG}
       />
 
-      {/* Widescreen 16:9 4K UHD Preset (3840x2160 @ 60fps) */}
       <Composition
         id="AppleMotion16x9"
         component={AppleMotionFilm}
@@ -35,7 +75,6 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={DEFAULT_CONFIG}
       />
 
-      {/* Vertical 9:16 4K UHD Reels / TikTok Preset (2160x3840 @ 60fps) */}
       <Composition
         id="AppleMotion9x16"
         component={AppleMotionFilm}

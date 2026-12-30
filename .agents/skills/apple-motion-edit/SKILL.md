@@ -18,14 +18,17 @@ Build cinema-grade, customizable **4K 60fps** music-synced UI motion edits in **
 
 1. **Resolution-Independent Native 4K Vector Scaling**: Design in a `1440×1080` logical coordinate space and multiply every font size, radius, blur, and shadow by `S = Math.min(width / 1440, height / 1080)`. Never bitmap-upscale 1080p renders to 4K.
 2. **Single Zod-Validated Config (`src/config.ts`)**: Expose every photo slot, lyric line, track title, date, handle, accent color, and watermark as schema-typed Remotion props so the user can customize everything live in Remotion Studio (`npm run studio`) or via one file.
-3. **Zero Hard-Cut Slop — Overlapping Velocity-Matched Transitions**:
+3. **Versioned Master Outputs**: Never overwrite an earlier `.mp4` render in place; write each iteration to a distinct versioned filename (e.g., `<concept>-4k-v1.mp4`, `<concept>-4k-v2.mp4`).
+4. **Zero Hard-Cut Slop — Overlapping Velocity-Matched Transitions**:
    - Overlap adjacent `<Sequence>` blocks by `XOVER = 14` frames (`@ 60fps`).
-   - Match exit and entry camera vectors (e.g., Magic-Move coordinate lock, continuous horizontal whip-slide, or 3D aperture zoom-through with progressive desaturation).
+   - Match exit and entry camera vectors: Magic-Move coordinate locks (never flip a card back unnecessarily), continuous horizontal whip-slides, or 3D aperture zoom-throughs with progressive desaturation.
    - Never apply muddy crossfades over mismatched motion vectors or hard vertical dives that expose desktop backgrounds.
-4. **Authentic Branding & Real Artwork**:
-   - Use official high-res album artwork (fetchable via Apple iTunes Search API at `1400x1400bb.jpg`) rather than mocking album art with subject photos.
+5. **Authentic Branding & Real Artwork**:
+   - Fetch official `1400x1400bb.jpg` album artwork and crisp 30s studio previews (`previewUrl`) via the Apple iTunes Search API when sourcing trendy tracks.
+   - Compute real FFT bass/onset timestamps (`beatMap.ts`) from the soundtrack so camera punches, shader pulses, and cuts lock mathematically to the beat.
    - Match the exact requested platform chrome (iOS 18 frosted glass, Apple Music dark playlist, macOS Sequoia Photo Booth with live filmstrip tray, Instagram dark-mode script header & verified profile row).
-5. **Curate Subject Photos First**: When sourcing mock model imagery, blend gorgeous editorial portraits with candid/playful shots, inspect a numbered contact sheet visually to filter out lookalikes, watermarks, or awkward crops, and let the user pick when requested.
+   - Keep 3D portrait cards clean and matte-editorial (no cheesy diagonal white glare/sheen sweeps).
+6. **Curate Subject Photos First**: When sourcing mock model imagery, blend gorgeous editorial portraits with candid/playful shots, inspect a numbered contact sheet visually to filter out lookalikes, watermarks, or awkward crops, and let the user pick when requested.
 
 ## Step-by-Step Production Workflow
 

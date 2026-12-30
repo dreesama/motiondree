@@ -8,7 +8,10 @@
     "build:4k-16x9": "remotion render src/index.ts AppleMotion16x9 ../ref3-4k-16x9.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
     "build:4k-9x16": "remotion render src/index.ts AppleMotion9x16 ../ref3-4k-9x16.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
     "build:preview": "remotion render src/index.ts AppleMotion4x3 out/preview-1080p.mp4 --scale=0.5 --codec=h264 --crf=20 --concurrency=4",
-    "still": "remotion still src/index.ts AppleMotion4x3"
+    "build:noir-9x16": "remotion render src/index.ts NoirPrism9x16 ../noir-prism-4k-9x16-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "build:noir-4x3": "remotion render src/index.ts NoirPrism4x3 ../noir-prism-4k-4x3-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "build:noir-16x9": "remotion render src/index.ts NoirPrism16x9 ../noir-prism-4k-16x9-v1.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "still": "remotion still src/index.ts NoirPrism9x16"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",
