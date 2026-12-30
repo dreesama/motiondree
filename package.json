@@ -8,9 +8,9 @@
     "build:4k-16x9": "remotion render src/index.ts AppleMotion16x9 ../ref3-4k-16x9.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
     "build:4k-9x16": "remotion render src/index.ts AppleMotion9x16 ../ref3-4k-9x16.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
     "build:preview": "remotion render src/index.ts AppleMotion4x3 out/preview-1080p.mp4 --scale=0.5 --codec=h264 --crf=20 --concurrency=4",
-    "build:loml-4k": "remotion render src/index.ts Loml4x3 ../loml-4k-v3.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
-    "build:loml-16x9": "remotion render src/index.ts Loml16x9 ../loml-4k-16x9-v3.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
-    "build:loml-9x16": "remotion render src/index.ts Loml9x16 ../loml-4k-9x16-v3.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "build:loml-4k": "remotion render src/index.ts Loml4x3 ../loml-4k-v4.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "build:loml-16x9": "remotion render src/index.ts Loml16x9 ../loml-4k-16x9-v4.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
+    "build:loml-9x16": "remotion render src/index.ts Loml9x16 ../loml-4k-9x16-v4.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=angle --concurrency=4",
     "still": "remotion still src/index.ts AppleMotion4x3"
   },
   "dependencies": {

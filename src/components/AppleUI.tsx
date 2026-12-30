@@ -412,12 +412,13 @@ export const CinemaPolishOverlay: React.FC<{
   S: number;
   grainOpacity?: number;
   vignetteOpacity?: number;
-}> = ({ S, grainOpacity = 0.045, vignetteOpacity = 0.24 }) => {
+  staticGrain?: boolean;
+}> = ({ S, grainOpacity = 0.045, vignetteOpacity = 0.24, staticGrain = false }) => {
   const frame = useCurrentFrame();
-  // Animated grain shift every 2 frames for organic cinema feel
-  const seed = Math.floor(frame / 2) % 12;
-  const shiftX = ((seed * 73) % 100) - 50;
-  const shiftY = ((seed * 41) % 100) - 50;
+  // Animated grain shift every 2 frames unless staticGrain is enabled for ultra-clean zero-flicker output
+  const seed = staticGrain ? 0 : Math.floor(frame / 2) % 12;
+  const shiftX = staticGrain ? 0 : ((seed * 73) % 100) - 50;
+  const shiftY = staticGrain ? 0 : ((seed * 41) % 100) - 50;
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>

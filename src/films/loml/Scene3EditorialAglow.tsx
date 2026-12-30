@@ -1,13 +1,14 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Easing,
   Img,
   interpolate,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { LomlConfig, LOML_MORPH } from "./config";
+import { LomlConfig, LOML_XOVER } from "./config";
 import {
   appleSpring,
   cameraDrift,
@@ -16,12 +17,8 @@ import {
   easeRange,
   FONTS,
 } from "../../lib/motion";
-import {
-  FramedMemoryCard,
-  getScale,
-  LiquidGlass,
-} from "../../components/AppleUI";
-import { StarlightWebGLStage } from "../../components/ThreeBackdrop";
+import { AppleGlyph, getScale, MacWindow } from "../../components/AppleUI";
+import { WarmBokehBackdrop } from "./WarmBokehBackdrop";
 
 interface Scene3Props {
   config: LomlConfig;
@@ -29,11 +26,12 @@ interface Scene3Props {
 }
 
 /**
- * SCENE 3 (10.75s -> 15.75s): 3D FLIPPING TTPD VINYL + FLASHY 3D ORBITAL PHOTO ARC + "AGLOW" GOLD EXPLOSION
- * Exact vocal cues:
- * - 11.00s (f=15): "I felt" snaps in + 3D vinyl sleeve flips dramatically in from -90deg!
- * - 12.25s (f=90): MOLTEN-GOLD LENS FLARE BLOOM as "aglow" explodes in glowing 124px serif!
- * - 14.00s (f=195): "like this" punches in as 4 framed cards sweep dynamically on a curved 3D radial arc!
+ * SCENE 3 (10.75s -> 15.75s): v1 WARM-CREAM APPLE NEWS+ / SAFARI EDITORIAL FOLIO SPREAD
+ * Exact 1:1 sync to loml.mp3:
+ * - 11.00s (f=15): "I felt" glides cleanly into place
+ * - 12.25s (f=90): Warm matte gold highlighter bar sweeps smoothly behind "aglow" (NO neon glow!)
+ * - 14.00s (f=195): Architectural hairline draws -> "like this" slides in + portrait smoothly crossfades FIG. 01 -> FIG. 02
+ * - Camouflaged Watermark #2: crisp Safari titlebar "apple.news — dreemotion.folio"
  */
 export const Scene3EditorialAglow: React.FC<Scene3Props> = ({
   config,
@@ -42,268 +40,268 @@ export const Scene3EditorialAglow: React.FC<Scene3Props> = ({
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const S = getScale(width, height);
-  const drift = cameraDrift(frame, 0.8);
+  const drift = cameraDrift(frame, 0.45);
 
-  const coreDur = duration - LOML_MORPH; // 300f
-  const tMorphOut = coreDur - 24;
+  const coreDur = duration - LOML_XOVER; // 300f
+  const slideEase = Easing.inOut(Easing.cubic);
 
-  const entryFade = easeRange(frame, [0, LOML_MORPH], [0, 1], CURVES.appleGlide);
-  const exitFade = easeRange(frame, [coreDur + 2, duration], [1, 0], CURVES.appleGlide);
+  const enterP = easeRange(frame, [0, LOML_XOVER], [0, 1], slideEase);
+  const exitP = easeRange(frame, [coreDur, duration], [0, 1], slideEase);
+  const entryFade = enterP;
+  const exitFade = 1 - exitP;
 
-  // Catches Scene 2's sky-launch -> dynamic 3D orbital tilt -> rapid whip-pan left into Scene 4!
-  const entryP = easeRange(frame, [0, 28], [1, 0], CURVES.whipOut);
-  const glideP = easeRange(frame, [20, tMorphOut], [0, 1], CURVES.cinematicEase);
-  const exitP = easeRange(frame, [tMorphOut, duration], [0, 1], CURVES.expoInOut);
+  // Symmetric simultaneous slide-in from right -> gentle editorial glide -> symmetric slide-out left!
+  const entrySlide = 1 - enterP;
+  const glideP = easeRange(frame, [20, coreDur], [0, 1], CURVES.cinematicEase);
 
-  const aglowBloom = easeRange(frame, [66, 114], [0, 1], CURVES.expoInOut);
-  const aglowFlash = Math.exp(-Math.pow((frame - 92) / 10, 2)) * 0.34;
-  const bassKick = Math.exp(-Math.pow((frame - 92) / 14, 2)) * 0.055;
+  const camScale = 1.0 - entrySlide * 0.04 + glideP * 0.045 - exitP * 0.04;
+  const camX = entrySlide * 260 - glideP * 20 - exitP * 260;
+  const camRy = entrySlide * -9 + interpolate(glideP, [0, 1], [2.5, -3.5]) + exitP * 9;
+  const camRx = interpolate(glideP, [0, 1], [-0.8, 1.4]);
 
-  const camScale = 0.92 + (1 - entryP) * 0.08 + glideP * 0.06 + bassKick - exitP * 0.1;
-  const camY = entryP * 160;
-  const camX = -exitP * 440;
-  const camRy = entryP * 18 + interpolate(glideP, [0, 1], [-5, 7]) + exitP * 24;
-  const exitBlur = exitP * 10;
-
-  const leadIn = appleSpring(frame, fps, 14, "snappy");
-  const tailIn = appleSpring(frame, fps, 186, "snappy");
-
-  // 3D Vinyl Flip-In + High-Speed Spin
-  const vinylFlip = easeRange(frame, [4, 42], [-88, -10], CURVES.whipOut);
-  const vinylSlide = easeRange(frame, [22, 86], [0, 160], CURVES.expoInOut);
-  const vinylSpin = frame * 2.1;
-
-  // 4-Card 3D Sweeping Radial Orbital Photo Arc (ref3 energy — all cleanly framed!)
-  const wheelPhotos = [
-    { src: config.photos.aglowFramed, cap: "Golden · RAW" },
-    { src: config.photos.spatialRing[0], cap: "35mm · Dusk" },
-    { src: config.photos.spatialRing[3], cap: "Ember · 03" },
-    { src: config.photos.stageCards[1], cap: "Still · 04" },
-  ];
+  // Exact vocal timing
+  const line1P = appleSpring(frame, fps, 14, "smooth");
+  const highlightSweep = easeRange(frame, [68, 114], [0, 1], CURVES.expoInOut);
+  const line2P = appleSpring(frame, fps, 186, "smooth");
+  const photoCross = easeRange(frame, [152, 200], [0, 1], CURVES.appleGlide);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#090B14",
+        backgroundColor: "transparent",
         overflow: "hidden",
         opacity: entryFade * exitFade,
       }}
     >
-      {/* Rich Velvet-Obsidian & Molten-Gold Apple Liquid Silk + Golden Starlight Sparks */}
-      <StarlightWebGLStage
-        palette={["#090B14", "#281D34", "#6B432E", "#FFD088"]}
-        emberTint="#FFD694"
-        timeOffset={1.2}
-      />
-
-      {/* Molten Gold Exposure Bloom & Lens Flare right on "aglow" (12.25s!) */}
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(ellipse 68% 60% at 32% 54%, rgba(255, 206, 128, ${(0.14 + aglowBloom * 0.34 + aglowFlash).toFixed(3)}) 0%, transparent 72%)`,
-          pointerEvents: "none",
-        }}
-      />
+      {/* Zero-flicker warm golden bokeh atmosphere */}
+      <WarmBokehBackdrop S={S} variant="sepia" timeOffset={1.8} />
 
       <AbsoluteFill
         style={{
           transform: cameraTransform(
             {
               x: camX + drift.x,
-              y: camY + drift.y,
+              y: drift.y,
+              rx: camRx,
               ry: camRy,
-              rz: drift.rz * 0.5,
+              rz: drift.rz * 0.35,
               scale: camScale,
-              perspective: 1700,
+              perspective: 1850,
             },
             S
           ),
-          filter: exitBlur > 0.2 ? `blur(${exitBlur * S}px)` : undefined,
           display: "flex",
-          flexDirection: "row",
           alignItems: "center",
-          justifyContent: "space-between",
-          padding: `${50 * S}px ${66 * S}px 0`,
-          gap: 36 * S,
+          justifyContent: "center",
+          paddingTop: 38 * S,
         }}
       >
-        {/* LEFT HALF: 3D Flipping TTPD Vinyl + Molten-Gold Prism Lyric Deck */}
-        <div style={{ flex: 1.05, display: "flex", flexDirection: "column", gap: 28 * S }}>
-          {/* 3D Rotating Vinyl Sleeve + High-Speed 12" Matte Black Disc */}
+        {/* v1 Authentic Warm-Cream Apple News+ Reader Spread (Camouflaged Watermark #2 in URL bar!) */}
+        <MacWindow
+          S={S}
+          title={`apple.news — ${config.camouflagedTag}.folio`}
+          width={1210}
+          height={825}
+          titlebarHeight={44}
+        >
           <div
             style={{
+              width: "100%",
+              height: "100%",
+              background: "#F5F0E7",
+              display: "flex",
+              flexDirection: "row",
               position: "relative",
-              width: 520 * S,
-              height: 325 * S,
-              transform: `perspective(${1400 * S}px) rotateY(${vinylFlip}deg) rotateX(4deg)`,
-              transformStyle: "preserve-3d",
+              overflow: "hidden",
             }}
           >
+            {/* LEFT EDITORIAL PRINT COLUMN (54%) */}
             <div
               style={{
-                position: "absolute",
-                left: (65 + vinylSlide) * S,
-                top: 12 * S,
-                width: 300 * S,
-                height: 300 * S,
-                borderRadius: "50%",
-                background:
-                  "repeating-radial-gradient(circle at center, #111116 0px, #111116 3px, #25242B 4px, #0E0E12 6px)",
-                border: `${1.5 * S}px solid rgba(255,220,165,0.28)`,
-                boxShadow: `0 ${24 * S}px ${60 * S}px rgba(0,0,0,0.68)`,
-                transform: `rotate(${vinylSpin}deg)`,
+                width: "54%",
+                padding: `${44 * S}px ${48 * S}px`,
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                borderRight: `${1.2 * S}px solid rgba(20, 18, 16, 0.12)`,
               }}
             >
-              <div
-                style={{
-                  width: 98 * S,
-                  height: 98 * S,
-                  borderRadius: "50%",
-                  background: "#F5EFE6",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#1B1A18",
-                }}
-              >
-                <div style={{ fontFamily: FONTS.editorialSerif, fontStyle: "italic", fontSize: 21 * S, fontWeight: 700 }}>
-                  {config.trackTitle}
+              {/* Reader Masthead with crisp SVG <AppleGlyph /> */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 * S }}>
+                  <div
+                    style={{
+                      padding: `${4 * S}px ${11 * S}px`,
+                      borderRadius: 6 * S,
+                      background: "#161514",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5 * S,
+                      fontFamily: FONTS.sfText,
+                      fontSize: 12 * S,
+                      fontWeight: 700,
+                      letterSpacing: 1.6 * S,
+                      color: "#F5F0E7",
+                    }}
+                  >
+                    <AppleGlyph size={13 * S} color="#F5F0E7" />
+                    <span>NEWS+</span>
+                  </div>
+                  <span style={{ fontFamily: FONTS.sfText, fontSize: 13.5 * S, fontWeight: 600, color: "rgba(22,21,20,0.52)", letterSpacing: 0.8 * S }}>
+                    EDITORIAL FOLIO · NO. 12
+                  </span>
                 </div>
-                <div style={{ width: 10 * S, height: 10 * S, borderRadius: "50%", background: "#141418", marginTop: 4 * S }} />
+                <span style={{ fontFamily: FONTS.sfText, fontSize: 15 * S, fontWeight: 600, color: "rgba(22,21,20,0.45)" }}>
+                  Aa
+                </span>
+              </div>
+
+              {/* Hero Magazine Typography ("I felt [aglow] / like this") */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 * S }}>
+                <div
+                  style={{
+                    fontFamily: FONTS.sfDisplay,
+                    fontSize: 44 * S,
+                    fontWeight: 600,
+                    color: "rgba(22, 21, 20, 0.72)",
+                    letterSpacing: -0.9 * S,
+                    opacity: line1P,
+                    transform: `translateY(${(1 - line1P) * 20 * S}px)`,
+                  }}
+                >
+                  {config.lyrics.editorialLead}
+                </div>
+
+                {/* Warm Matte Gold Highlighter Sweep behind "aglow" (Zero stub before sweep, zero neon glow!) */}
+                <div style={{ position: "relative", display: "inline-block", alignSelf: "flex-start" }}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: -10 * S,
+                      bottom: 10 * S,
+                      height: 36 * S,
+                      width: `calc(${(highlightSweep * 100).toFixed(2)}% + ${(20 * highlightSweep * S).toFixed(2)}px)`,
+                      opacity: easeRange(highlightSweep, [0, 0.06], [0, 1], CURVES.cinematicEase),
+                      background: "linear-gradient(90deg, rgba(230,184,106,0.56) 0%, rgba(217,107,56,0.34) 100%)",
+                      borderRadius: 8 * S,
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "relative",
+                      fontFamily: FONTS.editorialSerif,
+                      fontStyle: "italic",
+                      fontSize: 128 * S,
+                      fontWeight: 600,
+                      lineHeight: 0.94,
+                      letterSpacing: -3 * S,
+                      color: "#151413",
+                      opacity: line1P,
+                      transform: `translateY(${(1 - line1P) * 26 * S}px)`,
+                    }}
+                  >
+                    {config.lyrics.editorialHighlight}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    width: interpolate(line2P, [0, 1], [0, 240]) * S,
+                    height: 1.5 * S,
+                    background: "rgba(22,21,20,0.28)",
+                    marginTop: 14 * S,
+                    marginBottom: 8 * S,
+                  }}
+                />
+
+                <div
+                  style={{
+                    fontFamily: FONTS.sfDisplay,
+                    fontSize: 52 * S,
+                    fontWeight: 700,
+                    letterSpacing: -1.4 * S,
+                    lineHeight: 1.1,
+                    color: "#151413",
+                    opacity: line2P,
+                    transform: `translateY(${(1 - line2P) * 22 * S}px)`,
+                  }}
+                >
+                  {config.lyrics.editorialSecond}
+                </div>
+              </div>
+
+              {/* Clean Print Metadata (Zero subject name!) */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `${1 * S}px solid rgba(22,21,20,0.14)`, paddingTop: 16 * S }}>
+                <span style={{ fontFamily: FONTS.sfText, fontSize: 14 * S, fontWeight: 600, color: "rgba(22,21,20,0.68)" }}>
+                  {config.artistName} — {config.trackTitle}
+                </span>
+                <span style={{ fontFamily: FONTS.sfText, fontSize: 14 * S, fontWeight: 500, color: "rgba(22,21,20,0.48)" }}>
+                  Issue 12 · {config.shortDate}
+                </span>
               </div>
             </div>
 
-            <LiquidGlass
-              S={S}
-              radius={22}
-              blur={26}
-              dark
-              siriAura={aglowBloom > 0.35}
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 0,
-                width: 324 * S,
-                height: 324 * S,
-                padding: 8 * S,
-              }}
-            >
-              <div style={{ width: "100%", height: "100%", borderRadius: 15 * S, overflow: "hidden" }}>
-                <Img src={staticFile(config.photos.albumCover)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              </div>
-            </LiquidGlass>
-          </div>
-
-          {/* Molten-Gold Apple Intelligence Prism Lyric Card ("I felt [aglow] / like this") */}
-          <LiquidGlass
-            S={S}
-            radius={32}
-            blur={48}
-            dark
-            siriAura={aglowBloom > 0.2}
-            style={{ padding: `${30 * S}px ${40 * S}px` }}
-          >
-            <div style={{ display: "flex", alignItems: "baseline", gap: 18 * S, flexWrap: "wrap" }}>
-              <span
-                style={{
-                  fontFamily: FONTS.sfDisplay,
-                  fontSize: 54 * S,
-                  fontWeight: 700,
-                  color: "rgba(255, 250, 244, 0.88)",
-                  letterSpacing: -1.4 * S,
-                  opacity: leadIn,
-                  transform: `translateY(${(1 - leadIn) * 24 * S}px)`,
-                  display: "inline-block",
-                }}
-              >
-                {config.lyrics.s3Lead}
-              </span>
-              <span
-                style={{
-                  fontFamily: FONTS.editorialSerif,
-                  fontStyle: "italic",
-                  fontSize: 122 * S,
-                  fontWeight: 600,
-                  lineHeight: 0.9,
-                  letterSpacing: -2.8 * S,
-                  color: aglowBloom > 0.2 ? "#FFE3A3" : "#FFFFFF",
-                  textShadow: `0 0 ${(18 + aglowBloom * 60) * S}px rgba(255, 200, 108, ${(0.35 + aglowBloom * 0.65).toFixed(3)})`,
-                  transform: `scale(${0.90 + aglowBloom * 0.14})`,
-                  display: "inline-block",
-                }}
-              >
-                {config.lyrics.s3Highlight}
-              </span>
-            </div>
-
-            <div
-              style={{
-                fontFamily: FONTS.sfDisplay,
-                fontSize: 44 * S,
-                fontWeight: 700,
-                color: "#FFFFFF",
-                letterSpacing: -1.0 * S,
-                marginTop: 10 * S,
-                opacity: tailIn,
-                transform: `translateX(${(1 - tailIn) * -32 * S}px)`,
-              }}
-            >
-              {config.lyrics.s3Tail}
-            </div>
-          </LiquidGlass>
-        </div>
-
-        {/* RIGHT HALF: FLASHY 3D ORBITAL RADIAL PHOTO WHEEL (4 Framed Dark-Glass Cards Sweeping on Curved Arc!) */}
-        <div
-          style={{
-            flex: 0.95,
-            position: "relative",
-            height: 760 * S,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            perspective: `${1450 * S}px`,
-          }}
-        >
-          {wheelPhotos.map((item, i) => {
-            // Sweeping orbital angle along a vertical ferris-wheel arc!
-            const phase = (i - 1.2) * 0.62 + interpolate(glideP, [0, 1], [-0.45, 0.85]);
-            const yOff = Math.sin(phase) * 285;
-            const zOff = (Math.cos(phase) - 0.6) * 260;
-            const xOff = (1 - Math.cos(phase)) * 120;
-            const rotX = -phase * 24;
-            const rotZ = phase * 9;
-            const isHero = Math.abs(phase) < 0.45;
-            const scaleCard = Math.max(0.68, 0.98 - Math.abs(phase) * 0.22);
-            const alphaCard = Math.abs(phase) < 0.42 ? 1 : Math.max(0.18, 1 - (Math.abs(phase) - 0.35) * 0.72);
-
-            return (
-              <div
-                key={item.src}
+            {/* RIGHT EDITORIAL PORTRAIT COLUMN (46% — Always mounted both images for zero-pop crossfade!) */}
+            <div style={{ width: "46%", position: "relative", overflow: "hidden", background: "#1B1917" }}>
+              <Img
+                src={staticFile(config.photos.editorialPrimary)}
                 style={{
                   position: "absolute",
-                  zIndex: Math.round((1 - Math.abs(phase)) * 10),
-                  opacity: alphaCard,
-                  transform: `translate3d(${xOff * S}px, ${yOff * S}px, ${zOff * S}px) rotateX(${rotX}deg) rotateY(10deg) rotateZ(${rotZ}deg) scale(${scaleCard})`,
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 18%",
+                  transform: `scale(${1.03 + glideP * 0.05})`,
+                  filter: "contrast(1.05) saturate(0.92)",
+                }}
+              />
+              <Img
+                src={staticFile(config.photos.editorialSecondary)}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 18%",
+                  opacity: photoCross,
+                  transform: `scale(${1.07 - photoCross * 0.03 + glideP * 0.03})`,
+                  filter: "contrast(1.06) saturate(0.9)",
+                }}
+              />
+
+              {/* Smoothly crossfading FIG. 01 -> FIG. 02 plate badge (Crisp single line, zero wrapping!) */}
+              <div
+                style={{
+                  position: "absolute",
+                  right: 20 * S,
+                  bottom: 20 * S,
+                  borderRadius: 999 * S,
+                  background: "rgba(18, 17, 16, 0.66)",
+                  backdropFilter: `blur(${16 * S}px)`,
+                  fontFamily: FONTS.sfText,
+                  fontSize: 12.5 * S,
+                  fontWeight: 600,
+                  color: "#F5F0E7",
+                  letterSpacing: 0.7 * S,
+                  width: 146 * S,
+                  height: 30 * S,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
-                <FramedMemoryCard
-                  S={S}
-                  src={item.src}
-                  width={435}
-                  height={545}
-                  variant="darkGlass"
-                  siriAura={isHero && aglowBloom > 0.3}
-                  caption={item.cap}
-                  microTag="50mm f/1.2"
-                />
+                <span style={{ position: "absolute", whiteSpace: "nowrap", opacity: 1 - photoCross }}>
+                  FIG. 01 · 35MM
+                </span>
+                <span style={{ position: "absolute", whiteSpace: "nowrap", opacity: photoCross }}>
+                  FIG. 02 · 35MM
+                </span>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          </div>
+        </MacWindow>
       </AbsoluteFill>
     </AbsoluteFill>
   );
