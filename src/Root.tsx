@@ -28,6 +28,13 @@ import {
   DedicatedConfigSchema,
   DEFAULT_DEDICATED_CONFIG,
 } from "./films/dedicated/config";
+import { HongKongFilm } from "./films/hongkong/HongKongFilm";
+import {
+  DEFAULT_HONGKONG_CONFIG,
+  HK_FPS,
+  HK_TOTAL_FRAMES,
+  HongKongConfigSchema,
+} from "./films/hongkong/config";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -178,6 +185,40 @@ export const RemotionRoot: React.FC = () => {
         height={3840}
         schema={DedicatedConfigSchema}
         defaultProps={DEFAULT_DEDICATED_CONFIG}
+      />
+
+      {/* ==================== FILM 5: HONG KONG NOCTURNE · 香港夜曲 (34.87s LOOP) ==================== */}
+      <Composition
+        id="HongKong4x3"
+        component={HongKongFilm}
+        durationInFrames={HK_TOTAL_FRAMES}
+        fps={HK_FPS}
+        width={2880}
+        height={2160}
+        schema={HongKongConfigSchema}
+        defaultProps={DEFAULT_HONGKONG_CONFIG}
+      />
+
+      <Composition
+        id="HongKong16x9"
+        component={HongKongFilm}
+        durationInFrames={HK_TOTAL_FRAMES}
+        fps={HK_FPS}
+        width={3840}
+        height={2160}
+        schema={HongKongConfigSchema}
+        defaultProps={DEFAULT_HONGKONG_CONFIG}
+      />
+
+      <Composition
+        id="HongKong9x16"
+        component={HongKongFilm}
+        durationInFrames={HK_TOTAL_FRAMES}
+        fps={HK_FPS}
+        width={2160}
+        height={3840}
+        schema={HongKongConfigSchema}
+        defaultProps={DEFAULT_HONGKONG_CONFIG}
       />
     </>
   );
