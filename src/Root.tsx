@@ -21,6 +21,13 @@ import {
   CodefestConfigSchema,
   DEFAULT_CODEFEST_CONFIG,
 } from "./films/codefest/config";
+import { DedicatedFilm } from "./films/dedicated/DedicatedFilm";
+import {
+  DEDICATED_FPS,
+  DEDICATED_TOTAL_FRAMES,
+  DedicatedConfigSchema,
+  DEFAULT_DEDICATED_CONFIG,
+} from "./films/dedicated/config";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -125,6 +132,40 @@ export const RemotionRoot: React.FC = () => {
         height={3840}
         schema={CodefestConfigSchema}
         defaultProps={DEFAULT_CODEFEST_CONFIG}
+      />
+
+      {/* ==================== FILM 4: DEDICATED 10-APP iOS RECREATION (21s) ==================== */}
+      <Composition
+        id="DedicatedSquare4K"
+        component={DedicatedFilm}
+        durationInFrames={DEDICATED_TOTAL_FRAMES}
+        fps={DEDICATED_FPS}
+        width={2160}
+        height={2160}
+        schema={DedicatedConfigSchema}
+        defaultProps={DEFAULT_DEDICATED_CONFIG}
+      />
+
+      <Composition
+        id="Dedicated4x3"
+        component={DedicatedFilm}
+        durationInFrames={DEDICATED_TOTAL_FRAMES}
+        fps={DEDICATED_FPS}
+        width={2880}
+        height={2160}
+        schema={DedicatedConfigSchema}
+        defaultProps={DEFAULT_DEDICATED_CONFIG}
+      />
+
+      <Composition
+        id="Dedicated9x16"
+        component={DedicatedFilm}
+        durationInFrames={DEDICATED_TOTAL_FRAMES}
+        fps={DEDICATED_FPS}
+        width={2160}
+        height={3840}
+        schema={DedicatedConfigSchema}
+        defaultProps={DEFAULT_DEDICATED_CONFIG}
       />
     </>
   );
