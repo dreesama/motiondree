@@ -1,9 +1,22 @@
-# Motion Studio Director Rules (`dreemotion`)
+---
+description: Creative direction, versioning, and quality guardrails for dreemotion 4K 60fps Apple Motion Studio projects.
+---
 
-1. **Always Plan First**: Before building a new motion video, new style, or major creative redesign, produce an `implementation_plan.md` covering concept, music, scene timing, 3D/shader architecture, and verification stills, and wait for user approval before editing code.
-2. **Never Overwrite Previous Renders**: Save every master render to a versioned or concept-specific filename (e.g., `out/<project>-v1.mp4`, `<project>-4k-v2.mp4`) so prior versions are never lost on disk.
-3. **Photo Curation Gate**: When sourcing subject/model photography from the web, present a numbered visual contact sheet first (filtered for lookalikes, low-res, and watermarks) so the user can approve or blend picks before final rendering.
-4. **Watermark & Footer Discipline**:
-   - Default brand watermark is `dreemotion` — always **100% static** (no zoom, scale, or tracking drift) with a clean opacity fade-in/out on a seamless loop.
-   - Never inject unsolicited technical spec labels (`Spatial Audio`, `4K UHD 60fps`, `Crafted in...`) into editorial footers; keep footers minimal (`Track / Artist × Subject / dreemotion · Date`).
-5. **Visual Still QA Before Full 4K Encode**: Always run `npx tsc --noEmit` and visually inspect low-scale verification stills of every key beat and transition midpoint before launching a full 4K 60fps render.
+# dreemotion Studio Guardrails
+
+## Brand & Outro Standards
+- **Watermark**: Always use `dreemotion` as the closing outro watermark unless explicitly overridden. Keep it **100% static** (clean opacity fade in/out only — zero zooming, scaling, or tracking drift).
+- **Seamless Loop**: Always fade the outro cleanly to deep cinema black (`#050608`) and ramp audio in/out gently at the boundaries so the video loops seamlessly back to `00:00`.
+- **Editorial Footers**: Keep lower-left cinema footers ultra-minimal (`<Track Title> / <Artist> × <Model> / dreemotion • <Date>`). Never add cluttered technical badges like "Spatial Audio" or "4K UHD 60fps" to the video frame.
+
+## Visual Craft & Motion Standards
+- **Official Album Art Only**: Always fetch and display official high-resolution album artwork (e.g., via Apple iTunes Search API `1400x1400bb.jpg`) in music widgets and players — never substitute the mock model's face on album covers.
+- **No Cheesy Sheen Sweeps**: Keep portrait cards clean and matte-editorial; do not add diagonal white specular sheen animations over faces.
+- **Magic-Move & Velocity-Matched Transitions**: Never flip an album back to a portrait before entering Apple Music, and never use muddy fades or desktop-exposing vertical dives between scenes. Overlap scenes (`XOVER = 14` frames @ 60fps) with matched 3D camera vectors.
+- **Zero Text Overlap**: Auto-scale or dynamically size pill/editorial typography and verify every lyric beat with rendered stills.
+- **Authentic Platform UI**: When referencing Instagram or Apple OS apps, use authentic typography, iconography, and layout chrome rather than generic placeholders.
+
+## Asset Curation & Non-Destructive Rendering
+- **Curate & Confirm Photos**: When introducing a new photo set, prefer high-resolution, clean editorial portraits (or present a numbered visual picker sheet when sourcing new eras/moods).
+- **Never Overwrite Previous Masters**: Always version rendered `.mp4` outputs (e.g., `loml-4k-v1.mp4`, `loml-4k-v2.mp4`) or archive the prior file before re-rendering.
+- **Mandatory Still QA**: Always run `npx tsc --noEmit` and visually inspect rendered stills across every key beat and transition before starting a full 4K 60fps encode.

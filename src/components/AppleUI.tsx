@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { FONTS } from "../lib/motion";
 
 /**
@@ -446,3 +446,162 @@ export const CinemaPolishOverlay: React.FC<{
     </AbsoluteFill>
   );
 };
+
+/**
+ * Authentic iPhone 16 Pro Dynamic Island Live Audio Pill
+ */
+export const DynamicIslandPill: React.FC<{
+  S: number;
+  albumSrc: string;
+  trackTitle: string;
+  artistName: string;
+  accent?: string;
+  width?: number;
+  style?: React.CSSProperties;
+}> = ({
+  S,
+  albumSrc,
+  trackTitle,
+  artistName,
+  accent = "#E6B86A",
+  width = 390,
+  style,
+}) => (
+  <div
+    style={{
+      width: width * S,
+      height: 76 * S,
+      borderRadius: 999 * S,
+      background: "#050507",
+      border: `${1.2 * S}px solid rgba(255,255,255,0.16)`,
+      boxShadow: `0 ${18 * S}px ${48 * S}px rgba(0,0,0,0.65), inset 0 ${1 * S}px 0 rgba(255,255,255,0.18)`,
+      padding: `0 ${22 * S}px 0 ${14 * S}px`,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 14 * S,
+      ...style,
+    }}
+  >
+    <div style={{ display: "flex", alignItems: "center", gap: 14 * S, minWidth: 0 }}>
+      <div
+        style={{
+          width: 48 * S,
+          height: 48 * S,
+          borderRadius: 12 * S,
+          overflow: "hidden",
+          flexShrink: 0,
+        }}
+      >
+        <Img
+          src={staticFile(albumSrc)}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div
+          style={{
+            fontFamily: FONTS.sfDisplay,
+            fontSize: 19 * S,
+            fontWeight: 700,
+            color: "#FFFFFF",
+            lineHeight: 1.15,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {trackTitle}
+        </div>
+        <div
+          style={{
+            fontFamily: FONTS.sfText,
+            fontSize: 15 * S,
+            fontWeight: 500,
+            color: "rgba(255,255,255,0.62)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {artistName}
+        </div>
+      </div>
+    </div>
+    <AudioEqualizer S={S} color={accent} size={24} />
+  </div>
+);
+
+/**
+ * Authentic visionOS Translucent Spatial Glass Container
+ */
+export const VisionOSGlassPanel: React.FC<{
+  S: number;
+  radius?: number;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}> = ({ S, radius = 34, style, children }) => (
+  <div
+    style={{
+      borderRadius: radius * S,
+      background:
+        "linear-gradient(155deg, rgba(255,255,255,0.22) 0%, rgba(180,175,170,0.10) 48%, rgba(30,28,28,0.28) 100%)",
+      backdropFilter: `blur(${44 * S}px) saturate(165%)`,
+      WebkitBackdropFilter: `blur(${44 * S}px) saturate(165%)`,
+      border: `${1.5 * S}px solid rgba(255,255,255,0.34)`,
+      boxShadow: `0 ${36 * S}px ${95 * S}px rgba(0,0,0,0.52), inset 0 ${1.5 * S}px 0 rgba(255,255,255,0.48), inset 0 ${-1 * S}px 0 rgba(255,255,255,0.12)`,
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);
+
+/**
+ * Authentic iOS Camera Yellow Autofocus Bracket + Exposure Sun Slider
+ */
+export const IosFocusBracket: React.FC<{
+  S: number;
+  size?: number;
+  opacity?: number;
+  scale?: number;
+  color?: string;
+}> = ({ S, size = 185, opacity = 1, scale = 1, color = "#FFD60A" }) => (
+  <div
+    style={{
+      position: "relative",
+      width: size * S,
+      height: size * S,
+      opacity,
+      transform: `scale(${scale})`,
+      pointerEvents: "none",
+    }}
+  >
+    {/* Crisp AF square with subtle mid-edge ticks */}
+    <svg width={size * S} height={size * S} viewBox="0 0 100 100" fill="none">
+      <rect x="2" y="2" width="96" height="96" stroke={color} strokeWidth="1.6" />
+      <line x1="50" y1="2" x2="50" y2="10" stroke={color} strokeWidth="1.6" />
+      <line x1="50" y1="90" x2="50" y2="98" stroke={color} strokeWidth="1.6" />
+      <line x1="2" y1="50" x2="10" y2="50" stroke={color} strokeWidth="1.6" />
+      <line x1="90" y1="50" x2="98" y2="50" stroke={color} strokeWidth="1.6" />
+    </svg>
+    {/* Exposure Sun Indicator on Right Edge */}
+    <div
+      style={{
+        position: "absolute",
+        right: -28 * S,
+        top: "50%",
+        transform: "translateY(-50%)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 4 * S,
+      }}
+    >
+      <div style={{ width: 1.5 * S, height: 34 * S, background: color, opacity: 0.7 }} />
+      <svg width={18 * S} height={18 * S} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.1">
+        <circle cx="12" cy="12" r="4" fill={color} />
+        <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" strokeLinecap="round" />
+      </svg>
+      <div style={{ width: 1.5 * S, height: 34 * S, background: color, opacity: 0.7 }} />
+    </div>
+  </div>
+);

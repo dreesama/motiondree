@@ -7,52 +7,18 @@ import {
   MotionStudioConfigSchema,
   TOTAL_FRAMES,
 } from "./config";
-import { NoirPrismFilm } from "./noir/NoirPrismFilm";
+import { LomlFilm } from "./films/loml/LomlFilm";
 import {
-  DEFAULT_NOIR_CONFIG,
-  NOIR_FPS,
-  NOIR_TOTAL_FRAMES,
-  NoirPrismConfigSchema,
-} from "./noir/noirConfig";
+  DEFAULT_LOML_CONFIG,
+  LOML_FPS,
+  LOML_TOTAL_FRAMES,
+  LomlConfigSchema,
+} from "./films/loml/config";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      {/* ==================== STYLE 2: TIMELESS // NOIR PRISM (26s 3D Editorial) ==================== */}
-      <Composition
-        id="NoirPrism9x16"
-        component={NoirPrismFilm}
-        durationInFrames={NOIR_TOTAL_FRAMES}
-        fps={NOIR_FPS}
-        width={2160}
-        height={3840}
-        schema={NoirPrismConfigSchema}
-        defaultProps={DEFAULT_NOIR_CONFIG}
-      />
-
-      <Composition
-        id="NoirPrism4x3"
-        component={NoirPrismFilm}
-        durationInFrames={NOIR_TOTAL_FRAMES}
-        fps={NOIR_FPS}
-        width={2880}
-        height={2160}
-        schema={NoirPrismConfigSchema}
-        defaultProps={DEFAULT_NOIR_CONFIG}
-      />
-
-      <Composition
-        id="NoirPrism16x9"
-        component={NoirPrismFilm}
-        durationInFrames={NOIR_TOTAL_FRAMES}
-        fps={NOIR_FPS}
-        width={3840}
-        height={2160}
-        schema={NoirPrismConfigSchema}
-        defaultProps={DEFAULT_NOIR_CONFIG}
-      />
-
-      {/* ==================== STYLE 1: APPLE ECOSYSTEM KINETIC (41s) ==================== */}
+      {/* ==================== FILM 1: BLANK SPACE (41s) ==================== */}
       <Composition
         id="AppleMotion4x3"
         component={AppleMotionFilm}
@@ -84,6 +50,40 @@ export const RemotionRoot: React.FC = () => {
         height={3840}
         schema={MotionStudioConfigSchema}
         defaultProps={DEFAULT_CONFIG}
+      />
+
+      {/* ==================== FILM 2: LOML BRIDGE (30s) ==================== */}
+      <Composition
+        id="Loml4x3"
+        component={LomlFilm}
+        durationInFrames={LOML_TOTAL_FRAMES}
+        fps={LOML_FPS}
+        width={2880}
+        height={2160}
+        schema={LomlConfigSchema}
+        defaultProps={DEFAULT_LOML_CONFIG}
+      />
+
+      <Composition
+        id="Loml16x9"
+        component={LomlFilm}
+        durationInFrames={LOML_TOTAL_FRAMES}
+        fps={LOML_FPS}
+        width={3840}
+        height={2160}
+        schema={LomlConfigSchema}
+        defaultProps={DEFAULT_LOML_CONFIG}
+      />
+
+      <Composition
+        id="Loml9x16"
+        component={LomlFilm}
+        durationInFrames={LOML_TOTAL_FRAMES}
+        fps={LOML_FPS}
+        width={2160}
+        height={3840}
+        schema={LomlConfigSchema}
+        defaultProps={DEFAULT_LOML_CONFIG}
       />
     </>
   );

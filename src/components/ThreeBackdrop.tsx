@@ -178,3 +178,92 @@ export const DarkStudioWebGLStage: React.FC = () => {
     </ThreeCanvas>
   );
 };
+
+/**
+ * Floating Warm Ember / Starlight Bokeh Dust for TTPD / loml scenes
+ */
+const EmberStarlightPoints: React.FC<{ time: number; tint?: string }> = ({
+  time,
+  tint = "#F6D99B",
+}) => {
+  const { positions, circleTex } = useMemo(() => {
+    const count = 64;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.39996;
+      const radius = 0.5 + ((i * 0.41) % 3.9);
+      arr[i * 3] = Math.cos(angle) * radius;
+      arr[i * 3 + 1] = Math.sin(angle) * radius * 0.78;
+      arr[i * 3 + 2] = -1.6 + ((i * 0.31) % 2.6);
+    }
+    const size = 64;
+    const data = new Uint8Array(size * size * 4);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = (x + 0.5) / size - 0.5;
+        const dy = (y + 0.5) / size - 0.5;
+        const d = Math.sqrt(dx * dx + dy * dy) * 2;
+        const alpha = Math.max(0, Math.pow(1 - Math.min(1, d), 2.4));
+        const idx = (y * size + x) * 4;
+        data[idx] = 255;
+        data[idx + 1] = 232;
+        data[idx + 2] = 185;
+        data[idx + 3] = Math.round(alpha * 255);
+      }
+    }
+    const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    tex.needsUpdate = true;
+    return { positions: arr, circleTex: tex };
+  }, []);
+
+  return (
+    <group rotation={[time * 0.025, time * 0.06, time * 0.02]} position={[0, Math.sin(time * 0.4) * 0.12, 0]}>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.18}
+          map={circleTex}
+          color={tint}
+          transparent
+          opacity={0.42}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          sizeAttenuation
+        />
+      </points>
+    </group>
+  );
+};
+
+/**
+ * Combined Full-Bleed Sepia/Ash WebGL Fluid Shader + Floating Golden-Ember Starlight Stage
+ */
+export const StarlightWebGLStage: React.FC<{
+  palette?: [string, string, string, string];
+  emberTint?: string;
+  timeOffset?: number;
+}> = ({
+  palette = ["#231E1B", "#4A3B31", "#141214", "#6E5543"],
+  emberTint = "#F6D99B",
+  timeOffset = 0,
+}) => {
+  const frame = useCurrentFrame();
+  const { width, height, fps } = useVideoConfig();
+  const time = frame / fps + timeOffset;
+
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <AppleMusicWebGLMesh palette={palette} timeOffset={timeOffset} />
+      <ThreeCanvas
+        width={width}
+        height={height}
+        camera={{ position: [0, 0, 4.5], fov: 46 }}
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        <EmberStarlightPoints time={time} tint={emberTint} />
+      </ThreeCanvas>
+    </div>
+  );
+};
